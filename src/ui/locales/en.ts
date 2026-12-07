@@ -746,6 +746,8 @@ export const en = {
   "settings.language": "Language",
   "settings.title": "Settings",
   "settings.sections": "Sections",
+  "settings.navGroup.github": "GitHub",
+  "settings.navGroup.inbox": "Inbox",
   "settings.close": "Close",
   "settings.closeHint": "Close (Esc)",
   "settings.section.general": "General",
