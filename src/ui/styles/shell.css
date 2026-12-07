@@ -783,6 +783,7 @@
 
 .org-avatar.placeholder {
   display: grid;
+  flex: none;
   place-items: center;
   background: var(--track);
   color: var(--text-muted);

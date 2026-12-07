@@ -8,6 +8,7 @@ import { modifiersOf } from "../platform";
 /**
  * Picks the organizations to watch: the viewer's own organizations as switches, plus any other
  * organization added by its login (e.g. one the viewer contributes to without membership).
+ * Each row shows the login's first letter in a grey square instead of the logo, to keep the list calm.
  *
  * @param memberOrgs  The viewer's organizations; empty while they load.
  * @param hidden      Whether the token cannot list them (no `read:org`), so membership is unknown.
@@ -34,7 +35,7 @@ export function OrgPicker({ memberOrgs, hidden = false, selected, onChange }: { 
       {memberOrgs.map((org) => (
         <div key={org.login}>
           <label className="toggle-row">
-            <img className="avatar org-avatar" src={org.avatarUrl.startsWith("data:") ? org.avatarUrl : `${org.avatarUrl}${org.avatarUrl.includes("?") ? "&" : "?"}s=56`} width={28} height={28} alt="" />
+            <span className="org-avatar placeholder">{org.login.slice(0, 1).toUpperCase()}</span>
             <span>
               <strong>{org.name ?? org.login}</strong>
               {org.name && org.name !== org.login && <small>{org.login}</small>}
