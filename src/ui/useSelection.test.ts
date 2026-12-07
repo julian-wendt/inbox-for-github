@@ -13,6 +13,13 @@ describe("successor", () => {
     expect(successor(["bar:x", "a", "bar:y"], { id: "b", index: 2 }, isBar)).toBe("a");
   });
 
+  it("stays out of a parked group, taking the item before it", () => {
+    const done = (id: string) => id === "bar:done";
+    expect(successor(["bar:x", "a", "bar:done", "d"], { id: "b", index: 2 }, isBar, done)).toBe("a");
+    expect(successor(["bar:x", "a", "bar:y", "c", "bar:done", "d"], { id: "b", index: 2 }, isBar, done)).toBe("c");
+    expect(successor(["bar:done", "d"], { id: "b", index: 0 }, isBar, done)).toBe("bar:done");
+  });
+
   it("keeps bars for a vanished bar, and the last id past the end", () => {
     expect(successor(["bar:x", "a"], { id: "bar:gone", index: 0 }, isBar)).toBe("bar:x");
     expect(successor(["a", "b"], { id: "c", index: 5 }, isBar)).toBe("b");

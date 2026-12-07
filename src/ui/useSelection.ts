@@ -14,14 +14,16 @@ import { useCallback, useEffect, useState } from "react";
  * @param ids     The selectable ids in order.
  * @param header  Ids that only head a group (e.g. "bar:…"); a vanished item is followed by the
  *                next item, not by a header, so an open detail stays open.
+ * @param parked  Headers of groups set aside (e.g. the inbox's Done bar); a vanished item is followed
+ *                by the item before such a group rather than by one inside it.
  * @returns The selected id, moves by offset (`move(1)` = next) or to a given id, `select(null)`
  *   to select nothing until the next move or click, and `replaced`: true in the render where the
  *   selected id is a successor standing in for one that left the list.
  */
-export function useSelection(ids: string[], header: (id: string) => boolean = () => false) {
+export function useSelection(ids: string[], header: (id: string) => boolean = () => false, parked: (id: string) => boolean = () => false) {
   const [chosen, setChosen] = useState<{ id: string | null; index: number; none?: boolean; wanted?: boolean }>({ id: ids[0] ?? null, index: 0 });
   const found = chosen.id ? ids.indexOf(chosen.id) : -1;
-  const selected = chosen.none ? null : found >= 0 ? chosen.id : successor(ids, chosen, header);
+  const selected = chosen.none ? null : found >= 0 ? chosen.id : successor(ids, chosen, header, parked);
 
   // Remembers where the selection sits, so the next change of the list finds its successor.
   useEffect(() => {
@@ -52,12 +54,14 @@ export function useSelection(ids: string[], header: (id: string) => boolean = ()
   return { selected, select, move, replaced };
 }
 
-/** What takes a vanished selection's place: the id now at its index, or for an item the nearest item from there. */
-export function successor(ids: string[], chosen: { id: string | null; index: number }, header: (id: string) => boolean): string | null {
+/** What takes a vanished selection's place: the id now at its index, or for an item the nearest item from there outside a parked group. */
+export function successor(ids: string[], chosen: { id: string | null; index: number }, header: (id: string) => boolean, parked: (id: string) => boolean = () => false): string | null {
   const start = Math.min(chosen.index, ids.length - 1);
   if (start < 0) return null;
   if (!chosen.id || header(chosen.id)) return ids[start];
-  const after = ids.slice(start).find((id) => !header(id));
+  const rest = ids.slice(start);
+  const fence = rest.findIndex(parked);
+  const after = rest.slice(0, fence < 0 ? undefined : fence).find((id) => !header(id));
   const before = ids.slice(0, start).reverse().find((id) => !header(id));
   return after ?? before ?? ids[start];
 }

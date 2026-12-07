@@ -343,7 +343,9 @@ export default function App() {
         : entries.map((c) => c.item.id),
     [viewGroups, folded, entries],
   );
-  const selection = useSelection(ids, isBar);
+  /** Bars whose items are set aside: the parked bars of a table, the inbox's Done bar. */
+  const parked = (group: string) => (table ? !isActiveBar(group as PlateGroup) : group === DONE_GROUP);
+  const selection = useSelection(ids, isBar, (id) => isBar(id) && parked(id.slice(4)));
   /** Closing the pop-up lets go of a row reached by a click; one reached with the keyboard stays selected, as the cursor to move on from. */
   const closePopup = () => {
     setPopup(false);
@@ -800,7 +802,6 @@ export default function App() {
    */
   const moveOn = (id: string) => {
     if (!viewGroups) return;
-    const parked = (group: string) => (table ? !isActiveBar(group as PlateGroup) : group === DONE_GROUP);
     const open = viewGroups.filter((g) => !folded(g.group) && !parked(g.group)).flatMap((g) => g.entries.map((e) => e.item.id));
     const at = open.indexOf(id);
     if (at < 0) return;
