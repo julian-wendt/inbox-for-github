@@ -49,7 +49,8 @@ export function mentionCandidates(item: Item, me: string): Candidate[] {
 }
 
 /**
- * The mention being typed: an `@`, and what follows it so far, ending at the caret.
+ * The mention being typed: an `@`, and what follows it so far, ending at the caret and not
+ * running on after it.
  *
  * @param text   The comment box's text.
  * @param caret  The caret's offset in it.
@@ -59,8 +60,10 @@ export function mentionCandidates(item: Item, me: string): Candidate[] {
  *   mentionQuery("thanks @ma", 10); // { start: 7, query: "ma" }
  *   mentionQuery("thanks @", 8);    // { start: 7, query: "" }
  *   mentionQuery("mail@ma", 7);     // null, an e-mail address
+ *   mentionQuery("@marta", 3);      // null, inside a written handle
  */
 export function mentionQuery(text: string, caret: number): MentionQuery | null {
+  if (/[\w./-]/.test(text.charAt(caret))) return null;
   const match = TYPED.exec(text.slice(0, caret));
   const query = match?.[1] ?? "";
   return match ? { start: caret - query.length - 1, query } : null;

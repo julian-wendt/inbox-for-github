@@ -1,6 +1,6 @@
 import { AtSign, Bold, Code, Heading, Italic, Link, List, ListOrdered, ListTodo, TextQuote, type LucideIcon } from "lucide-react";
 import { ghToken } from "../../github/token";
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import { addComment, setOpen, type CloseReason } from "../../github/comment";
 import type { Item } from "../../model";
 import { settleDraft } from "../drafts";
@@ -85,11 +85,12 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
   const field = useRef<HTMLTextAreaElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const selection = useRef<[number, number] | null>(null);
-  const [caret, setCaret] = useState(0);
+  const [caret, setCaret] = useState<number | null>(0);
+  const listId = useId();
   const [active, setActive] = useState(0);
   const [dismissed, setDismissed] = useState<number | null>(null);
   const candidates = useMemo(() => mentionCandidates(item, me), [item, me]);
-  const typed = tab === "write" ? mentionQuery(text, caret) : null;
+  const typed = tab === "write" && caret !== null ? mentionQuery(text, caret) : null;
   const matches = typed && typed.start !== dismissed ? matchCandidates(candidates, typed.query) : [];
   const picking = typed && matches.length > 0 ? typed : null;
 
@@ -163,7 +164,7 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
   const onKeyDown = (e: KeyboardEvent) => {
     const { mod } = modifiersOf(e);
     const plain = !mod && !e.shiftKey && !e.altKey;
-    if (picking && plain && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
+    if (picking && plain && !e.nativeEvent.isComposing && e.keyCode !== 229 && ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) {
       e.preventDefault();
       e.stopPropagation();
       const index = Math.min(active, matches.length - 1);
@@ -231,7 +232,10 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
                 setActive(0);
                 if (!mentionQuery(e.target.value, e.target.selectionStart)) setDismissed(null);
               }}
-              onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+              onSelect={(e) => setCaret(e.currentTarget.selectionStart === e.currentTarget.selectionEnd ? e.currentTarget.selectionStart : null)}
+              aria-autocomplete="list"
+              aria-controls={picking ? listId : undefined}
+              aria-activedescendant={picking ? `${listId}-${Math.min(active, matches.length - 1)}` : undefined}
               onBlur={() => setDismissed(typed?.start ?? null)}
               onFocus={() => setDismissed(null)}
               onScroll={(e) => backdrop.current?.scrollTo(0, e.currentTarget.scrollTop)}
@@ -244,7 +248,7 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
             <div className="reply-preview">{text.trim() ? <Markdown source={text} me={me} /> : <p className="md-empty">{t("reply.nothing")}</p>}</div>
           )}
           {picking && (
-            <MentionList field={field} at={picking.start} matches={matches} active={Math.min(active, matches.length - 1)} avatars={item.avatars} onPick={pick} />
+            <MentionList field={field} caret={caret ?? picking.start} id={listId} matches={matches} active={Math.min(active, matches.length - 1)} avatars={item.avatars} onPick={pick} />
           )}
         </div>
       </div>

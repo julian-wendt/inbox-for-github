@@ -44,6 +44,7 @@ describe("mentionQuery", () => {
     expect(mentionQuery("thanks @", 8)).toEqual({ start: 7, query: "" });
     expect(mentionQuery("mail@ma", 7)).toBeNull();
     expect(mentionQuery("@ma done", 8)).toBeNull();
+    expect(mentionQuery("@marta", 3)).toBeNull();
   });
 });
 
