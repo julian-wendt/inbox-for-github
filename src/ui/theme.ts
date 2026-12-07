@@ -3,6 +3,9 @@ import { useEffect } from "react";
 
 export type Theme = "system" | "light" | "dark";
 
+/** The themes in the order the settings offer them. */
+export const THEMES: Theme[] = ["system", "light", "dark"];
+
 /**
  * Applies the chosen theme to the page and to the native window, so the vibrancy behind the
  * sidebar matches the page colors even when the theme differs from the system appearance.

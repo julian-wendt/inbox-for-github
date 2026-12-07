@@ -11,7 +11,7 @@ import type { BotComments, Settings } from "../../store";
 import { agoInSentence } from "../labels";
 import { NOTIFY_REASONS, notifies } from "../attention";
 import { t, type Lang } from "../i18n";
-import type { Theme } from "../theme";
+import { THEMES } from "../theme";
 import { useGutter } from "../useGutter";
 import { HOURS, MINUTES } from "../segments";
 import { clockOf, clockText } from "../snooze";
@@ -53,7 +53,6 @@ const LANGUAGES: { id: Lang; title: string }[] = [
   { id: "de", title: "Deutsch" },
 ];
 
-const THEMES: Theme[] = ["system", "light", "dark"];
 
 const RECENT_COMMENTS = [3, 8, 20, 0];
 const BOT_COMMENTS: BotComments[] = ["folded", "open", "hidden"];
@@ -526,7 +525,7 @@ function Field({ label, hint, isNew = false, children }: { label?: string; hint?
  * @example
  *   <Choice options={THEMES} value={theme} label={(id) => t(`settings.theme.${id}`)} onChange={(theme) => change({ theme })} />
  */
-function Choice<T extends string | number>({ options, value, label, onChange }: { options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
+export function Choice<T extends string | number>({ options, value, label, onChange }: { options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
   return (
     <div className="segmented">
       {options.map((option) => (
@@ -545,7 +544,7 @@ function Choice<T extends string | number>({ options, value, label, onChange }: 
  * @example
  *   <Toggle title={t("settings.tabToButtons")} hint={t("settings.tabToButtonsHint")} checked={draft.tabToButtons} onChange={(on) => change({ tabToButtons: on })} />
  */
-function Toggle({ title, hint, checked, onChange, compact = false, isNew = false }: { title: string; hint?: string; checked: boolean; onChange: (on: boolean) => void; compact?: boolean; isNew?: boolean }) {
+export function Toggle({ title, hint, checked, onChange, compact = false, isNew = false }: { title: string; hint?: string; checked: boolean; onChange: (on: boolean) => void; compact?: boolean; isNew?: boolean }) {
   return (
     <label className={`toggle-row${compact ? " compact" : ""}`}>
       <span>

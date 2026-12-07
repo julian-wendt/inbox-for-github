@@ -1587,6 +1587,8 @@ export default function App() {
           owners={pickerOwners(inbox.me, inbox.memberOrgs, inbox.missingScopes.includes("read:org"))}
           gh={inbox.ghState}
           missing={inbox.missingScopes}
+          settings={inbox.settings}
+          onSave={(changes) => void inbox.updateSettings((current) => ({ ...current, ...changes }))}
           onTokenChanged={tokenChanged}
           onStart={(orgs) => {
             seenSettings.markSeen(unseenSettings([]));

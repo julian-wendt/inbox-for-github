@@ -624,9 +624,11 @@ Test-PR, z. B. im Repo `inbox-for-github`.
       Bestätigung dort verschwindet der Kasten und die Inbox lädt neu.
 - [ ] Erster Start (Demo: `?first` in der Adresse): eine Seite über das ganze Fenster mit
       App-Icon und „Willkommen bei Inbox for GitHub“; „Los geht's“ (auch ⌘↵) führt weiter.
-- [ ] Ohne `read:org` (`?first&scopes=repo,project`): danach „Rechte ergänzen“ mit Schlüsselbild;
-      nach „Rechte ergänzen“ oder „Später“ kommt „Organisationen wählen“.
-- [ ] Ohne Login (`?first&gh=signed-out`): „Bei GitHub anmelden“ mit Papierflieger; nach der
-      Bestätigung springt die Seite zu den Organisationen. „Zurück“ führt zur Begrüßung.
+- [ ] Ohne `read:org` (`?first&scopes=repo,project`): danach „Rechte ergänzen“ mit Schlüssel im
+      Kreis; nach „Rechte ergänzen“ oder „Später“ kommt „So soll die App sein“.
+- [ ] Ohne Login (`?first&gh=signed-out`): „Bei GitHub anmelden“ mit Symbol im Kreis; nach
+      der Bestätigung kommt „So soll die App sein“. „Zurück“ führt zur Begrüßung.
+- [ ] „So soll die App sein“: Farbschema wechselt das Fenster sofort, Mitteilungen schaltet um;
+      „Weiter“ führt zu „Organisationen wählen“, „Zurück“ von dort wieder hierher.
 - [ ] Ohne `gh` (`?first&gh=missing`): `brew install gh` und „Erneut prüfen“.
 - [ ] „Zur Inbox“ ist aus, bis eine Organisation gewählt ist, und schließt die Seite.

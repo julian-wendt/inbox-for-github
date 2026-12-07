@@ -200,8 +200,8 @@ and above the organizations in the settings. Its button runs
 `gh_auth_wait`); the command to copy stays below it. The app checks the token as soon as no
 organization is picked, since `refresh` does not run then.
 
-The first start covers the window: a greeting, then sign in, add missing scopes (or skip), pick
-the organizations (`Welcome.tsx`, steps from `welcomeStep`). `gh_status` says whether `gh` is installed and logged in to github.com; while it
+The first start covers the window: a greeting, then sign in, add missing scopes (or skip), set theme
+and notifications, pick the organizations (`Welcome.tsx`, steps from `welcomeStep`). `gh_status` says whether `gh` is installed and logged in to github.com; while it
 is logged out, the sign-in runs `gh auth login --web -h github.com -p https -s <all three>` the
 same way. Whether `gh auth login` without a terminal prints the same two lines as the refresh
 is not verified yet; `device_code` also reads gh's other wording,

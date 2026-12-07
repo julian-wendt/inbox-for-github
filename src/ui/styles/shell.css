@@ -430,19 +430,32 @@
   padding-top: 0;
 }
 
-.welcome-art,
 .welcome-icon {
   flex: none;
-  width: var(--welcome-art);
-  height: var(--welcome-art);
+  width: var(--welcome-icon);
+  height: var(--welcome-icon);
 }
 
-.welcome-art {
+.welcome-glyph {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
   border-radius: 50%;
+  background: var(--control-fill);
+  color: var(--text-muted);
+}
+
+.welcome-prefs {
+  display: grid;
+  align-self: stretch;
+  gap: 12px;
+  text-align: left;
 }
 
 .welcome-step h2 {
-  margin: 24px 0 8px;
+  margin: 20px 0 8px;
   font-size: var(--fs-xl);
   font-weight: 600;
 }
@@ -465,70 +478,14 @@
   padding-top: 16px;
 }
 
+/* The page's buttons are larger than the app's, so a step's one decision stands out. */
+.welcome .dialog-actions .btn {
+  height: 32px;
+  padding: 0 20px;
+}
+
 .welcome-back {
   margin-right: auto;
-}
-
-/* The pictures take the theme's hues, so they sit right in light and dark. */
-.scene-sky {
-  fill: color-mix(in srgb, var(--blue) var(--tint), var(--panel));
-}
-
-.scene-warm {
-  fill: color-mix(in srgb, var(--yellow) var(--tint), var(--panel));
-}
-
-.scene-cloud,
-.scene-paper {
-  fill: var(--panel);
-}
-
-.scene-paper {
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
-}
-
-.scene-plane {
-  fill: var(--purple);
-}
-
-.scene-wing {
-  fill: color-mix(in srgb, var(--purple) var(--tint-strong), var(--panel));
-}
-
-.scene-trail {
-  fill: none;
-  stroke: color-mix(in srgb, var(--blue) var(--tint-half), var(--panel));
-  stroke-width: 3;
-}
-
-.scene-line {
-  stroke: var(--border-strong);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.scene-line.accent {
-  stroke: var(--purple);
-}
-
-.scene-key {
-  fill: none;
-  stroke: var(--yellow);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.scene-grass {
-  fill: color-mix(in srgb, var(--green) var(--tint-strong), var(--panel));
-}
-
-.scene-window {
-  fill: var(--border-strong);
-}
-
-.scene-window.lit {
-  fill: var(--panel);
 }
 
 .welcome-scopes {
