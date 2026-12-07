@@ -51,7 +51,7 @@ darkens instead.
   `--control-h` (30 px) and every row with a switch at least `--row-h`, with or without a hint.
   The organization dropdown is the one larger control (40 px), as it carries an avatar and a count.
 - A segmented control picks one option; one where several can be on (weekdays) is
-  `.segmented.multi`, whose options stand apart with a gap.
+  `.segmented.multi`, whose options stand apart with a gap; neighbours that are both on join into one block, rounded only at its ends.
 - Controls in a list or table header are greyed out (`disabled`, dimmed to 50 % like every disabled control) when they have
   nothing to act on, never hidden, so the others keep their place. Counts in a switch show 0.
 - A scroll area keeps its left padding; a visible scrollbar takes the place of the right one

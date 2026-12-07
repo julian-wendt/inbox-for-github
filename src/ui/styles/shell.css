@@ -940,6 +940,18 @@
   padding: 0 10px;
 }
 
+/* Neighbours that are both on join into one block, rounded only at its ends. */
+.segmented.multi button.on:has(+ button.on) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.segmented.multi button.on + button.on {
+  margin-left: -2px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 /* A time in settings: as tall and as quiet as the switches next to it, only as wide as its digits. */
 .time-field {
   justify-self: start;
