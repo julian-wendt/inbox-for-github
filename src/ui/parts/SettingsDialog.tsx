@@ -31,8 +31,7 @@ import { isDemo } from "../../demo/flag";
 import { OrbShuffle } from "./OrbShuffle";
 import { OrgPicker } from "./OrgPicker";
 import { ScopeNotice } from "./ScopeNotice";
-import { SignIn } from "./SignIn";
-import { WelcomeSteps } from "./WelcomeSteps";
+import { WelcomeFlow, WelcomeHead } from "./Welcome";
 import { OrgSelect } from "./OrgSelect";
 import { RepoFilterEditor } from "./RepoFilterEditor";
 import { UsageMeter } from "./UsageMeter";
@@ -186,7 +185,6 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
   const section = welcome ? "orgs" : active;
   const [skippedScopes, setSkippedScopes] = useState(false);
   const step = welcomeStep(ghState, missingScopes, skippedScopes);
-  const picking = !welcome || step === "orgs";
 
   useEffect(() => {
     if (!welcome) onSeen(unseenSettings(seenSettings, section));
@@ -217,23 +215,12 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           </nav>
         )}
 
+        {welcome && step !== "orgs" ? (
+          <WelcomeFlow step={step} gh={ghState} missing={missingScopes} onTokenChanged={onTokenChanged} onSkip={() => setSkippedScopes(true)} />
+        ) : (
+        <>
         <div className="settings-body" ref={body}>
-          {welcome && (
-            <>
-              <h2>{t("settings.welcome")}</h2>
-              <WelcomeSteps current={step} />
-              <p className="dialog-intro">{t(step === "orgs" ? "settings.welcomeIntro" : "welcome.intro")}</p>
-              {step === "signin" && <SignIn state={ghState} onSignedIn={onTokenChanged} />}
-              {step === "scopes" && (
-                <>
-                  <ScopeNotice missing={missingScopes} onAdded={onTokenChanged} />
-                  <button className="btn welcome-skip" onClick={() => setSkippedScopes(true)}>
-                    {t("welcome.skip")}
-                  </button>
-                </>
-              )}
-            </>
-          )}
+          {welcome && <WelcomeHead step="orgs" title={t("welcome.orgs.title")} text={t("settings.welcomeIntro")} />}
           {!welcome && (
             <div className="settings-head">
               <h3 className="settings-heading">{t(`settings.section.${section}`)}</h3>
@@ -244,8 +231,8 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           )}
           {!welcome && section !== "untracked" && <p className="dialog-intro">{t(`settings.intro.${section}`)}</p>}
 
-          {section === "orgs" && picking && <ScopeNotice missing={missingScopes} onAdded={onTokenChanged} />}
-          {section === "orgs" && picking && <OrgPicker memberOrgs={owners} hidden={orgsHidden} selected={orgs} onChange={(next) => change({ orgs: next })} />}
+          {section === "orgs" && !welcome && <ScopeNotice missing={missingScopes} onAdded={onTokenChanged} />}
+          {section === "orgs" && <OrgPicker memberOrgs={owners} hidden={orgsHidden} selected={orgs} onChange={(next) => change({ orgs: next })} />}
           {section === "orgs" && !welcome && orgs.length === 0 && (
             <small className="settings-warning">{t("settings.noOrgWarning")}</small>
           )}
@@ -543,12 +530,14 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           )}
         </div>
 
-        {welcome && step === "orgs" && (
+        {welcome && (
           <div className="dialog-actions">
             <button className="btn primary" onClick={start}>
               {t("settings.start")} <kbd>⌘↵</kbd>
             </button>
           </div>
+        )}
+        </>
         )}
       </motion.div>
     </div>

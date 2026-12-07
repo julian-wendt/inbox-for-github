@@ -404,30 +404,71 @@
   height: auto;
 }
 
-.welcome-steps {
-  display: flex;
+.welcome-head {
+  display: grid;
   gap: 12px;
+}
+
+.welcome-head .dialog-intro {
+  margin: 0;
+}
+
+.welcome-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.welcome-progress span {
+  height: 4px;
+  border-radius: var(--radius-s);
+  background: var(--track);
+}
+
+.welcome-progress span.on {
+  background: var(--accent);
+}
+
+.welcome-progress small {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}
+
+.welcome-scopes {
+  display: grid;
+  gap: 4px;
   margin: 0;
   padding: 0;
   color: var(--text-muted);
-  font-size: var(--fs-s);
   list-style: none;
 }
 
-.welcome-steps li {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+.welcome-code {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 20px;
+  border-radius: var(--radius-m);
+  background: var(--track);
+  color: var(--text-muted);
 }
 
-.welcome-steps li.on {
+.welcome-code code {
   color: var(--text);
+  font-size: var(--fs-2xl);
   font-weight: 600;
 }
 
-.welcome-skip {
-  justify-self: start;
-  margin-top: 8px;
+.welcome-terminal {
+  display: grid;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-s);
+}
+
+.welcome-terminal summary {
+  cursor: pointer;
 }
 
 .settings-nav {
