@@ -17,6 +17,7 @@ describe("successor", () => {
     const done = (id: string) => id === "bar:done";
     expect(successor(["bar:x", "a", "bar:done", "d"], { id: "b", index: 2 }, isBar, done)).toBe("a");
     expect(successor(["bar:x", "a", "bar:y", "c", "bar:done", "d"], { id: "b", index: 2 }, isBar, done)).toBe("c");
+    expect(successor(["bar:x", "a", "bar:done", "d"], { id: "b", index: 3 }, isBar, done)).toBe("a");
     expect(successor(["bar:done", "d"], { id: "b", index: 0 }, isBar, done)).toBe("bar:done");
   });
 
