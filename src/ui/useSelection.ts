@@ -59,9 +59,9 @@ export function successor(ids: string[], chosen: { id: string | null; index: num
   const start = Math.min(chosen.index, ids.length - 1);
   if (start < 0) return null;
   if (!chosen.id || header(chosen.id)) return ids[start];
-  const rest = ids.slice(start);
-  const fence = rest.findIndex(parked);
-  const after = rest.slice(0, fence < 0 ? undefined : fence).find((id) => !header(id));
-  const before = ids.slice(0, start).reverse().find((id) => !header(id));
+  let inParked = false;
+  const open = ids.map((id) => (header(id) ? ((inParked = parked(id)), false) : !inParked));
+  const after = ids.find((_, i) => i >= start && open[i]);
+  const before = ids.slice(0, start).reverse().find((_, i) => open[start - 1 - i]);
   return after ?? before ?? ids[start];
 }
