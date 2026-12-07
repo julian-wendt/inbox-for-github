@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "../model";
-import { matchCandidates, mentionCandidates, mentionQuery } from "./mentionPicker";
+import { matchCandidates, mentionCandidates, mentionParts, mentionQuery } from "./mentionPicker";
 
 const comment = (author: string, body: string, createdAt: string) => ({ author, body, createdAt }) as Item["comments"][number];
 
@@ -55,5 +55,14 @@ describe("matchCandidates", () => {
     expect(matchCandidates(all, "des").map((c) => c.handle)).toEqual(["octo-org/design"]);
     expect(matchCandidates(all, "")).toHaveLength(5);
     expect(matchCandidates(all, "octo-org/p").map((c) => c.handle)).toEqual(["octo-org/platform"]);
+  });
+});
+
+describe("mentionParts", () => {
+  it("marks logins and teams, not e-mail addresses, and keeps the text whole", () => {
+    const text = "hi @mona, ask @octo-org/design or mail@octo.org\n";
+    const parts = mentionParts(text);
+    expect(parts.filter((p) => p.mention).map((p) => p.text)).toEqual(["@mona", "@octo-org/design"]);
+    expect(parts.map((p) => p.text).join("")).toBe(text);
   });
 });

@@ -77,3 +77,25 @@ export function matchCandidates(candidates: Candidate[], query: string): Candida
   const q = query.toLowerCase();
   return candidates.filter((c) => c.handle.toLowerCase().startsWith(q) || (c.team && c.handle.split("/")[1].toLowerCase().startsWith(q))).slice(0, MAX_SHOWN);
 }
+
+const WRITTEN = /(^|[^\w/-])(@[a-z\d][a-z\d-]*(?:\/[a-z\d][\w.-]*)?)(?![\w/-])/gi;
+
+/**
+ * Cuts a comment's text into plain parts and `@login` or `@org/team` mentions, for marking the
+ * mentions in the comment box. Joined back together, the parts give the text unchanged.
+ *
+ * @example
+ *   mentionParts("hi @mona!"); // [{ text: "hi " }, { text: "@mona", mention: true }, { text: "!" }]
+ */
+export function mentionParts(text: string): { text: string; mention?: boolean }[] {
+  const parts: { text: string; mention?: boolean }[] = [];
+  let from = 0;
+  for (const m of text.matchAll(WRITTEN)) {
+    const start = m.index + m[1].length;
+    if (start > from) parts.push({ text: text.slice(from, start) });
+    parts.push({ text: m[2], mention: true });
+    from = start + m[2].length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return parts;
+}

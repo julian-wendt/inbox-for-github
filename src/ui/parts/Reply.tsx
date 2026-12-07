@@ -6,7 +6,7 @@ import type { Item } from "../../model";
 import { settleDraft } from "../drafts";
 import { t } from "../i18n";
 import { applyFormat, type Format } from "../markdownFormat";
-import { matchCandidates, mentionCandidates, mentionQuery, type Candidate } from "../mentionPicker";
+import { matchCandidates, mentionCandidates, mentionParts, mentionQuery, type Candidate } from "../mentionPicker";
 import { modifiersOf } from "../platform";
 import { CloseButton } from "./CloseButton";
 import { Markdown } from "./Markdown";
@@ -59,7 +59,8 @@ const watchers = new Set<() => void>();
  * Composer for a plain comment on the item, modeled on GitHub's comment box: Write and Preview
  * tabs, a Markdown toolbar (also ⌘B, ⌘I, ⌘E, ⌘K while typing), and a green Comment button.
  * Typing `@` (or the toolbar's @ button) opens a list of the item's people and teams (see `MentionList`):
- * ↑/↓ choose, Enter or Tab inserts, Escape closes only the list.
+ * ↑/↓ choose, Enter or Tab inserts, Escape closes only the list. Mentions in the text are
+ * tinted by a copy of the text drawn behind the transparent field.
  * Sends with the button or ⌘↵; Escape leaves the field. On success the draft is cleared and
  * `onSent` runs, typically reloading the item so it moves to where the answer puts it; on failure
  * the text stays and the error shows below it.
@@ -82,6 +83,7 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
   const sending = inFlight.has(itemId);
   const [error, setError] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
   const selection = useRef<[number, number] | null>(null);
   const [caret, setCaret] = useState(0);
   const [active, setActive] = useState(0);
@@ -215,6 +217,10 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
         </div>
         <div className="comment-body">
           {tab === "write" ? (
+            <div className="reply-editor">
+            <div ref={backdrop} className="reply-field reply-backdrop" aria-hidden>
+              {mentionParts(text).map((part, i) => (part.mention ? <mark key={i}>{part.text}</mark> : part.text))}{" "}
+            </div>
             <textarea
               ref={field}
               className="reply-field"
@@ -228,10 +234,12 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
               onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
               onBlur={() => setDismissed(typed?.start ?? null)}
               onFocus={() => setDismissed(null)}
+              onScroll={(e) => backdrop.current?.scrollTo(0, e.currentTarget.scrollTop)}
               placeholder={t("reply.placeholder")}
               rows={5}
               disabled={sending}
             />
+            </div>
           ) : (
             <div className="reply-preview">{text.trim() ? <Markdown source={text} me={me} /> : <p className="md-empty">{t("reply.nothing")}</p>}</div>
           )}
