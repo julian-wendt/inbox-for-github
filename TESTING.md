@@ -623,5 +623,9 @@ Test-PR, z. B. im Repo `inbox-for-github`.
 - [ ] „Rechte ergänzen“ zeigt einen Code und öffnet `github.com/login/device`; nach der
       Bestätigung dort verschwindet der Kasten und die Inbox lädt neu.
 - [ ] Erster Start ohne `read:org` (Demo: `?first&scopes=repo,project` in der Adresse): der
-      Begrüßungsdialog zeigt den Kasten über der Auswahl; nach „Rechte ergänzen“ erscheinen
-      die Organisationen.
+      Begrüßungsdialog steht auf Schritt 2 „Rechte“; nach „Rechte ergänzen“ oder „Später“
+      kommt die Auswahl der Organisationen.
+- [ ] Erster Start ohne Login (Demo: `?first&gh=signed-out`): Schritt 1 „Anmelden“; nach „Bei
+      GitHub anmelden“ und der Bestätigung springt der Dialog zu den Organisationen.
+- [ ] Erster Start ohne `gh` (Demo: `?first&gh=missing`): Schritt 1 zeigt `brew install gh` und
+      „Erneut prüfen“.

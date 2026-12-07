@@ -442,6 +442,11 @@ returns only through an ask newer than its handled-until. The reasons:
   `app.inbox-for-github` would only look unique. The app is not in the App Store, so no
   registered ID is needed.
 
+- **Signing in goes through `gh`, not an OAuth app of our own.** The first start runs
+  `gh auth login` and `gh auth refresh` in the background and shows their one-time code, so the
+  app holds no client id, stores no token and keeps reading `gh auth token` as before. GitHub
+  asks the viewer to approve every new scope in the browser; no app can skip that step.
+
 ## Look
 
 - **Calm placeholders.** GitHub's identicons are replaced by gradient orbs picked per login.
