@@ -843,7 +843,7 @@ export const de: Messages = {
   "settings.notifyOnHint": "Ein ausgeschalteter Grund stellt nur seine Mitteilung ab; das Item landet trotzdem in deiner Inbox.",
   "settings.group.lists": "Listen",
   "settings.newestFirst": "Neueste Aktivität zuerst",
-  "settings.newestFirstHint": "Die Aktivitäten eines Items laufen von der neuesten oben bis zur ältesten unten, die Eröffnung zuletzt. Aus, lesen sie sich von oben nach unten in der Reihenfolge, in der sie passiert sind.",
+  "settings.newestFirstHint": "Die Aktivitäten eines Items laufen von der neuesten oben bis zur ältesten unten, die Eröffnung zuletzt; das Item öffnet so bei der neuesten, und „Neueste Einträge“ entfällt. Aus, lesen sie sich von oben nach unten in der Reihenfolge, in der sie passiert sind.",
   "settings.new": "Neu",
   "settings.group.reviewed": "Pull Requests, die du reviewt hast",
   "settings.boardsField": "Status und Sprint von diesen Boards anzeigen",

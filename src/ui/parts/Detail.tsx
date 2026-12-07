@@ -151,7 +151,7 @@ function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, event
   // Once per item: DetailBody is keyed by the item id, so a refresh does not scroll again.
   useEffect(() => {
     if (openAt === "relevant") (trigger.current ?? sinceRef.current ?? descriptionRef.current)?.scrollIntoView({ block: "center" });
-    if (openAt === "latest") timelineEnd.current?.scrollIntoView({ block: newestFirst ? "start" : "end" });
+    if (openAt === "latest" && !newestFirst) timelineEnd.current?.scrollIntoView({ block: "end" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only when the item opens, not when the setting changes
 
   // A plan is the item's "when" while it is open, so Plan, not Open, shows as chosen.

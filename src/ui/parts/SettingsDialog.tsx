@@ -404,15 +404,15 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
                 <Choice options={BOT_COMMENTS} value={draft.botComments} label={(id) => t(`settings.botComments.${id}`)} onChange={(botComments) => change({ botComments })} />
               </Field>
               <Field label={t("settings.openAt")} hint={t("settings.openAtHint")}>
-                <Choice options={OPEN_AT} value={draft.openAt} label={(id) => t(`settings.openAt.${id}`)} onChange={(openAt) => change({ openAt })} />
-              </Field>
-              <Field label={t("settings.descriptionMode")} hint={t("settings.descriptionModeHint")}>
-                <Choice options={DESCRIPTION_MODES} value={draft.descriptionMode} label={(id) => t(`settings.descriptionMode.${id}`)} onChange={(descriptionMode) => change({ descriptionMode })} />
+                <Choice options={draft.newestFirst ? OPEN_AT.filter((o) => o !== "latest") : OPEN_AT} value={draft.newestFirst && draft.openAt === "latest" ? "top" : draft.openAt} label={(id) => t(`settings.openAt.${id}`)} onChange={(openAt) => change({ openAt })} />
               </Field>
               <Field label={t("detail.activities")}>
                 <div className="toggle-card">
                   <Toggle isNew={isNew("newestFirst")} title={t("settings.newestFirst")} hint={t("settings.newestFirstHint")} checked={draft.newestFirst} onChange={(on) => change({ newestFirst: on })} />
                 </div>
+              </Field>
+              <Field label={t("settings.descriptionMode")} hint={t("settings.descriptionModeHint")}>
+                <Choice options={DESCRIPTION_MODES} value={draft.descriptionMode} label={(id) => t(`settings.descriptionMode.${id}`)} onChange={(descriptionMode) => change({ descriptionMode })} />
               </Field>
             </>
           )}
