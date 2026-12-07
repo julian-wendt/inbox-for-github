@@ -1,9 +1,8 @@
 import type { Scope } from "../github/client";
 import type { GhState } from "../github/token";
 
-/** The steps of the first start, in order. */
-export const WELCOME_STEPS = ["signin", "scopes", "orgs"] as const;
-export type WelcomeStep = (typeof WELCOME_STEPS)[number];
+/** The steps of the first start after its greeting, in order. */
+export type WelcomeStep = "signin" | "scopes" | "orgs";
 
 /**
  * The first start's step for where `gh` stands: sign in until `gh` is installed and logged in

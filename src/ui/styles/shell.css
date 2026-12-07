@@ -398,52 +398,143 @@
   overflow: hidden;
 }
 
-.dialog.settings.welcome {
-  grid-template-columns: minmax(0, 1fr);
-  width: min(var(--dialog-w), calc(100vw - var(--dialog-margin)));
-  height: auto;
-}
-
-/* The welcome has no sticky section head, so its body and buttons take the dialog content's 24px edge. */
-.dialog.settings.welcome .settings-body {
-  padding-top: 24px;
-  padding-bottom: 8px;
-}
-
-.dialog.settings.welcome .dialog-actions {
-  padding: 16px 24px 24px;
-}
-
-.welcome-head .dialog-intro {
-  margin: 4px 0 0;
-}
-
-.welcome-progress {
+/* The first start covers the window; its steps share one height, so the buttons stay put. */
+.welcome-page {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 4px;
-  margin: 16px 0 24px;
+  place-items: center;
+  background: var(--panel);
 }
 
-.welcome-progress span {
-  height: 4px;
-  border-radius: var(--radius-s);
-  background: var(--track);
+.welcome {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(var(--dialog-w), calc(100vw - var(--dialog-margin)));
+  height: min(var(--welcome-h), calc(100vh - var(--dialog-margin)));
 }
 
-.welcome-progress span.on {
-  background: var(--accent);
+.welcome-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding-top: 48px;
+  overflow-y: auto;
+  text-align: center;
 }
 
-.welcome-progress small {
-  grid-column: 1 / -1;
-  color: var(--text-muted);
+.welcome-step.hello {
+  justify-content: center;
+  padding-top: 0;
+}
+
+.welcome-art,
+.welcome-icon {
+  flex: none;
+  width: var(--welcome-art);
+  height: var(--welcome-art);
+}
+
+.welcome-art {
+  border-radius: 50%;
+}
+
+.welcome-step h2 {
+  margin: 24px 0 8px;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+
+.welcome-step.hello h2 {
+  font-size: var(--fs-2xl);
+}
+
+.welcome-step .dialog-intro {
+  margin: 0 0 24px;
+}
+
+.welcome-step > .field,
+.welcome-step > .welcome-code {
+  align-self: stretch;
+  text-align: left;
+}
+
+.welcome .dialog-actions {
+  padding-top: 16px;
+}
+
+.welcome-back {
+  margin-right: auto;
+}
+
+/* The pictures take the theme's hues, so they sit right in light and dark. */
+.scene-sky {
+  fill: color-mix(in srgb, var(--blue) var(--tint), var(--panel));
+}
+
+.scene-warm {
+  fill: color-mix(in srgb, var(--yellow) var(--tint), var(--panel));
+}
+
+.scene-cloud,
+.scene-paper {
+  fill: var(--panel);
+}
+
+.scene-paper {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.scene-plane {
+  fill: var(--purple);
+}
+
+.scene-wing {
+  fill: color-mix(in srgb, var(--purple) var(--tint-strong), var(--panel));
+}
+
+.scene-trail {
+  fill: none;
+  stroke: color-mix(in srgb, var(--blue) var(--tint-half), var(--panel));
+  stroke-width: 3;
+}
+
+.scene-line {
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.scene-line.accent {
+  stroke: var(--purple);
+}
+
+.scene-key {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.scene-grass {
+  fill: color-mix(in srgb, var(--green) var(--tint-strong), var(--panel));
+}
+
+.scene-window {
+  fill: var(--border-strong);
+}
+
+.scene-window.lit {
+  fill: var(--panel);
 }
 
 .welcome-scopes {
   display: grid;
   gap: 4px;
-  margin: 0;
+  margin: 0 0 16px;
   padding: 0;
   color: var(--text-muted);
   list-style: none;

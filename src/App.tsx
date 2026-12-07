@@ -36,6 +36,8 @@ import { Help } from "./ui/parts/Help";
 import type { StateWrite } from "./ui/parts/Reply";
 import { InboxList } from "./ui/parts/InboxList";
 import { SettingsDialog } from "./ui/parts/SettingsDialog";
+import { Welcome } from "./ui/parts/Welcome";
+import { pickerOwners } from "./ui/pickerOwners";
 import { Resizer } from "./ui/parts/Resizer";
 import { Sidebar } from "./ui/parts/Sidebar";
 import { Toast } from "./ui/parts/Toast";
@@ -1580,16 +1582,26 @@ export default function App() {
           onClose={() => setDialog(null)}
         />
       )}
-      {(dialog === "settings" || welcome) && (
+      {welcome && (
+        <Welcome
+          owners={pickerOwners(inbox.me, inbox.memberOrgs, inbox.missingScopes.includes("read:org"))}
+          gh={inbox.ghState}
+          missing={inbox.missingScopes}
+          onTokenChanged={tokenChanged}
+          onStart={(orgs) => {
+            seenSettings.markSeen(unseenSettings([]));
+            void inbox.updateSettings((current) => ({ ...current, orgs }));
+          }}
+        />
+      )}
+      {dialog === "settings" && !welcome && (
         <SettingsDialog
           settings={inbox.settings}
-          welcome={welcome}
           onSave={(s) => void inbox.updateSettings((current) => ({ ...current, ...s, notifyCollected: current.notifyCollected, notifyLastSummary: current.notifyLastSummary, notifyRangAt: current.notifyRangAt }))}
           onClose={() => setDialog(null)}
           boards={boards}
           memberOrgs={inbox.memberOrgs}
           missingScopes={inbox.missingScopes}
-          ghState={inbox.ghState}
           onTokenChanged={tokenChanged}
           me={inbox.me}
           usage={inbox.usage}
