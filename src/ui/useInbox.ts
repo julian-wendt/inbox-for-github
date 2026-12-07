@@ -355,25 +355,45 @@ export function useInbox(): Inbox {
   );
 
   const [gh, setGh] = useState<GhState | null>(null);
+  /** Counts `checkToken` calls, so an older one that ends late does not undo a newer answer. */
+  const checks = useRef(0);
   const readToken = useCallback(
-    async (state: GhState) => {
+    async (state: GhState, check: number) => {
+      let token: string | null = null;
       try {
-        const token = state === "ready" ? await ghToken() : null;
-        if (token) await checkScopes(token);
-        // Only now, so the first start does not show the organizations before the scopes are known.
-        setGh(state);
-        if (!token) return;
+        if (state === "ready") {
+          token = await ghToken();
+          await checkScopes(token);
+        }
+      } catch (e) {
+        log.debug("token check failed", { error: String(e) });
+      }
+      if (check !== checks.current) return;
+      // Only now, so the first start does not show the organizations before the scopes are known.
+      setGh(state);
+      if (!token) return;
+      try {
         const viewer = await fetchViewer(token);
+        if (check !== checks.current) return;
         setMe(viewer.login);
         setMyName(viewer.name);
         setMemberOrgs(viewer.orgs);
       } catch (e) {
-        log.debug("token check failed", { error: String(e) });
+        log.debug("viewer check failed", { error: String(e) });
       }
     },
     [checkScopes],
   );
-  const checkToken = useCallback(() => ghStatus().then(readToken, (e: unknown) => log.debug("token check failed", { error: String(e) })), [readToken]);
+  const checkToken = useCallback(() => {
+    const check = ++checks.current;
+    return ghStatus().then(
+      (state) => readToken(state, check),
+      (e: unknown) => {
+        log.debug("gh status failed", { error: String(e) });
+        if (check === checks.current) setGh("missing");
+      },
+    );
+  }, [readToken]);
 
   // Before any organization is picked `refresh` does not run, so the picker learns here what the token can see.
   const unpicked = store !== null && settings.orgs.length === 0;

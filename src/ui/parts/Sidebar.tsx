@@ -33,7 +33,7 @@ interface Props {
   myAvatar: string | null;
   missingScopes: Scope[];
   /** Called after the missing scopes were added. */
-  onTokenChanged: () => void;
+  onTokenChanged: () => unknown;
   calendarAccess: CalendarAccess;
   loading: boolean;
   fetchedAt: Date | null;

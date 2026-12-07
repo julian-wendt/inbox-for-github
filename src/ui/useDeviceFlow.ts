@@ -8,7 +8,8 @@ import { authorize, DEVICE_URL } from "../github/token";
  * Runs one `gh` sign-in or scope approval (`authorize`) for a button: shows the one-time code,
  * opens GitHub's device page and calls `onDone` once `gh` holds the new token.
  *
- * @param onDone  Called after the approval, to read the token again.
+ * @param onDone  Called after the approval, to read the token again; the button stays busy until
+ *                a promise it returns settles, so it cannot start a second flow meanwhile.
  * @returns `code` while waiting for the approval, `busy` from the click until it ended,
  *          `failed` with `gh`'s message, and `start` for the button.
  *
@@ -16,7 +17,7 @@ import { authorize, DEVICE_URL } from "../github/token";
  *   const flow = useDeviceFlow(() => void inbox.checkToken());
  *   <button onClick={() => void flow.start(["read:org"])} disabled={flow.busy} />
  */
-export function useDeviceFlow(onDone: () => void) {
+export function useDeviceFlow(onDone: () => unknown) {
   const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -28,7 +29,7 @@ export function useDeviceFlow(onDone: () => void) {
       setCode(started.code);
       if (!isDemo()) void openUrl(DEVICE_URL);
       await started.done;
-      onDone();
+      await onDone();
     } catch (e) {
       // Another button started a newer flow, which replaced this one.
       if (String(e) !== "replaced") setFailed(String(e));

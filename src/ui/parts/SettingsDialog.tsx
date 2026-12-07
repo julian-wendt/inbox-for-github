@@ -92,7 +92,7 @@ interface Props {
   /** Whether `gh` is installed and logged in; the welcome signs in first while it is not. */
   ghState: GhState | null;
   /** Called after a sign-in or added scopes, and to check `gh` again. */
-  onTokenChanged: () => void;
+  onTokenChanged: () => unknown;
   /** Every attribute the Assigned to me table can show for the loaded items. */
   attributes: AttributeOption[];
   /** GitHub API usage, shown under General. */

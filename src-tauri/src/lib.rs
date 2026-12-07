@@ -4,7 +4,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{mpsc, Mutex};
 use std::thread::JoinHandle;
 use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
@@ -43,6 +43,8 @@ struct GhAuth {
 static GH_AUTH: Mutex<Option<GhAuth>> = Mutex::new(None);
 /// What `gh_auth_wait` answers when a newer start replaced its flow.
 const GH_AUTH_REPLACED: &str = "replaced";
+/// How long `gh` may take to print its one-time code before the start gives up.
+const GH_CODE_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Stops a waiting `gh auth` flow, so its approval can no longer store a token.
 fn stop_gh_auth() {
@@ -62,11 +64,11 @@ fn device_code(line: &str) -> Option<String> {
     Some(code.trim().to_string()).filter(|c| !c.is_empty())
 }
 
-/// Where `gh` stands: `"missing"` when it is not installed, `"signed-out"` when it holds no
-/// token for github.com, `"ready"` otherwise.
+/// Where `gh` stands: `"missing"` when it is not installed, `"signed-out"` when
+/// `gh auth token` fails, as `gh_token` would, `"ready"` otherwise.
 #[tauri::command]
 fn gh_status() -> &'static str {
-    match GH_CANDIDATES.iter().find_map(|gh| Command::new(gh).args(["auth", "token", "-h", "github.com"]).output().ok()) {
+    match GH_CANDIDATES.iter().find_map(|gh| Command::new(gh).args(["auth", "token"]).output().ok()) {
         None => "missing",
         Some(output) if !output.status.success() => "signed-out",
         Some(_) => "ready",
@@ -93,19 +95,31 @@ async fn gh_auth_start(scopes: Vec<String>, login: bool) -> Result<String, Strin
             .iter()
             .find_map(|gh| Command::new(gh).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().ok())
             .ok_or("GitHub CLI `gh` not found.")?;
-        let mut lines = BufReader::new(child.stderr.take().ok_or("no output")?).lines();
-        let mut seen = Vec::new();
-        for line in lines.by_ref().map_while(Result::ok) {
-            if let Some(code) = device_code(&line) {
-                // Draining keeps the pipe open; `gh` fails on a closed one when it reports success.
-                let rest = std::thread::spawn(move || lines.map_while(Result::ok).collect::<Vec<_>>().join("\n"));
-                *GH_AUTH.lock().map_err(|e| e.to_string())? = Some(GhAuth { child, rest });
-                return Ok(code);
+        let stderr = child.stderr.take().ok_or("no output")?;
+        let (found, code) = mpsc::channel();
+        // Draining to the end keeps the pipe open; `gh` fails on a closed one when it reports success.
+        let rest = std::thread::spawn(move || {
+            let mut seen = Vec::new();
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                match device_code(&line) {
+                    Some(code) => drop(found.send(code)),
+                    None => seen.push(line),
+                }
             }
-            seen.push(line);
+            seen.join("\n")
+        });
+        let pid = child.id();
+        *GH_AUTH.lock().map_err(|e| e.to_string())? = Some(GhAuth { child, rest });
+        if let Ok(code) = code.recv_timeout(GH_CODE_WAIT) {
+            return Ok(code);
         }
-        let _ = child.wait();
-        Err(seen.join("\n").trim().to_string())
+        let Some(mut ended) = GH_AUTH.lock().map_err(|e| e.to_string())?.take_if(|r| r.child.id() == pid) else {
+            return Err(GH_AUTH_REPLACED.into());
+        };
+        let _ = ended.child.kill();
+        let _ = ended.child.wait();
+        let said = ended.rest.join().unwrap_or_default();
+        Err(if said.trim().is_empty() { "gh printed no one-time code".into() } else { said.trim().to_string() })
     })
     .await
     .map_err(|e| e.to_string())?

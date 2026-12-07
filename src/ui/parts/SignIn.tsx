@@ -17,7 +17,7 @@ import { DeviceCode } from "./DeviceCode";
  * @example
  *   <SignIn state={inbox.ghState} onSignedIn={() => void inbox.checkToken()} />
  */
-export function SignIn({ state, onSignedIn }: { state: GhState | null; onSignedIn: () => void }) {
+export function SignIn({ state, onSignedIn }: { state: GhState | null; onSignedIn: () => unknown }) {
   const flow = useDeviceFlow(onSignedIn);
   if (state === null || state === "ready") return <small>{t("signin.checking")}</small>;
   if (state === "missing")
@@ -28,7 +28,7 @@ export function SignIn({ state, onSignedIn }: { state: GhState | null; onSignedI
         </strong>
         <small>{t("signin.missingText")}</small>
         <CopyCommand command="brew install gh" />
-        <button className="btn" onClick={onSignedIn}>
+        <button className="btn" onClick={() => void onSignedIn()}>
           {t("signin.recheck")}
         </button>
       </div>

@@ -16,7 +16,7 @@ import { DeviceCode } from "./DeviceCode";
  * @example
  *   <ScopeNotice missing={["project"]} onAdded={() => void inbox.checkToken()} />
  */
-export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: () => void }) {
+export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: () => unknown }) {
   const flow = useDeviceFlow(onAdded);
   if (missing.length === 0) return null;
   return (

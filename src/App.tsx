@@ -460,7 +460,11 @@ export default function App() {
 
   const welcome = inbox.ready && inbox.settings.orgs.length === 0;
   // A full refresh, since a narrower token left private or organization items out.
-  const tokenChanged = () => void inbox.checkToken().then(() => inbox.refresh(true));
+  const tokenChanged = () => {
+    const checked = inbox.checkToken();
+    void checked.then(() => inbox.refresh(true));
+    return checked;
+  };
   const toggleTheme = () => {
     const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
     void inbox.saveSettings({ ...inbox.settings, theme: dark ? "light" : "dark" });
