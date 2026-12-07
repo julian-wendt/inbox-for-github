@@ -801,7 +801,7 @@ export const en = {
   "settings.section.avatars": "Avatars",
   "settings.section.rules": "Inbox rules",
   "settings.section.boards": "Boards",
-  "settings.welcome": "Welcome 👋",
+  "settings.welcome": "Welcome",
   "settings.welcomeIntro": "Pick the GitHub organizations, and if you like your own repositories, whose issues and pull requests the app tracks for you.",
   "settings.start": "Let's go",
   "welcome.step.signin": "Sign in",

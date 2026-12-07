@@ -404,20 +404,25 @@
   height: auto;
 }
 
-.welcome-head {
-  display: grid;
-  gap: 12px;
+/* The welcome has no sticky section head, so its body and buttons take the dialog content's 24px edge. */
+.dialog.settings.welcome .settings-body {
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+.dialog.settings.welcome .dialog-actions {
+  padding: 16px 24px 24px;
 }
 
 .welcome-head .dialog-intro {
-  margin: 0;
+  margin: 4px 0 0;
 }
 
 .welcome-progress {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin-bottom: 8px;
+  gap: 8px 4px;
+  margin: 16px 0 24px;
 }
 
 .welcome-progress span {

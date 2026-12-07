@@ -803,7 +803,7 @@ export const de: Messages = {
   "settings.section.avatars": "Avatare",
   "settings.section.rules": "Inbox-Regeln",
   "settings.section.boards": "Boards",
-  "settings.welcome": "Willkommen 👋",
+  "settings.welcome": "Willkommen",
   "settings.welcomeIntro": "Wähle die GitHub-Organisationen und auf Wunsch deine eigenen Repositories, deren Issues und Pull Requests die App für dich verfolgt.",
   "settings.start": "Los geht's",
   "welcome.step.signin": "Anmelden",
