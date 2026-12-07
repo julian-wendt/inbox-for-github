@@ -1,5 +1,6 @@
 import { installSimulator } from "../github/simulate/server";
 import type { GitHubSimulator } from "../github/simulate/world";
+import type { GhState } from "../github/token";
 import type { Persistence, Settings } from "../store";
 import type { Lang } from "../ui/i18n";
 import { MemoryStore } from "./memoryStore";
@@ -22,9 +23,16 @@ export function settingsFromAddress(search: string): Partial<Settings> {
 }
 
 let running: GitHubSimulator | null = null;
+let gh: GhState = "ready";
 
-/** Adds `scopes` to the demo token, as an approved `gh auth refresh` would. */
+/** Where the demo's `gh` stands; `?gh=missing` or `?gh=signed-out` in the address plays the others. */
+export function demoGhStatus(): GhState {
+  return gh;
+}
+
+/** Adds `scopes` to the demo token, as an approved `gh auth refresh` or `gh auth login` would. */
 export function grantScopes(scopes: string[]): void {
+  gh = "ready";
   if (running?.scopes) running.scopes = [...new Set([...running.scopes, ...scopes])];
 }
 
@@ -44,6 +52,8 @@ export function openDemoStorage(search = ""): Promise<Persistence> {
   const { world, refs } = buildDemoWorld();
   installSimulator(world);
   running = world;
+  const state = new URLSearchParams(search).get("gh");
+  gh = state === "missing" || state === "signed-out" ? state : "ready";
   const scopes = new URLSearchParams(search).get("scopes");
   if (scopes !== null) world.scopes = scopes.split(",").filter(Boolean);
   // A handle for scripts that change what happens "on GitHub" while the demo runs (scripts/demo-driver.mjs).
