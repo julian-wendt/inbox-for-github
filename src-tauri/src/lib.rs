@@ -1,10 +1,11 @@
 mod calendar;
 
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::Command;
+use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
+use std::thread::JoinHandle;
 use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
 
@@ -30,6 +31,63 @@ fn gh_token() -> Result<String, String> {
         }
     }
     Err("GitHub CLI `gh` not found. Install it and run `gh auth login`.".into())
+}
+
+/// The scopes the app may ask `gh` to add; anything else from the web view is refused.
+const GH_SCOPES: [&str; 3] = ["repo", "read:org", "project"];
+/// The `gh auth refresh` that waits for the viewer's approval on GitHub, and the reader of its remaining output.
+static GH_REFRESH: Mutex<Option<(Child, JoinHandle<String>)>> = Mutex::new(None);
+
+/// Starts `gh auth refresh` for `scopes` in the background and returns the one-time code the
+/// viewer enters at <https://github.com/login/device>; `gh` also copies it to the clipboard.
+/// Without a terminal `gh` neither prompts nor opens the browser, it only prints and waits
+/// (verified with gh 2.106.1 on 2026-12-07). A refresh still running is stopped first.
+///
+/// @example `invoke("gh_refresh_start", { scopes: ["read:org"] })` → `"ACCE-4DB5"`
+#[tauri::command]
+async fn gh_refresh_start(scopes: Vec<String>) -> Result<String, String> {
+    if scopes.is_empty() || scopes.iter().any(|s| !GH_SCOPES.contains(&s.as_str())) {
+        return Err("unknown scope".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some((mut old, _)) = GH_REFRESH.lock().map_err(|e| e.to_string())?.take() {
+            let _ = old.kill();
+        }
+        let args = ["auth", "refresh", "-h", "github.com", "-s", &scopes.join(",")];
+        let mut child = GH_CANDIDATES
+            .iter()
+            .find_map(|gh| Command::new(gh).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().ok())
+            .ok_or("GitHub CLI `gh` not found.")?;
+        let mut lines = BufReader::new(child.stderr.take().ok_or("no output")?).lines();
+        let mut seen = Vec::new();
+        for line in lines.by_ref().map_while(Result::ok) {
+            if let Some(code) = line.split_once("code (").and_then(|(_, rest)| rest.split_once(')')).map(|(code, _)| code.to_string()) {
+                // Draining keeps the pipe open; `gh` fails on a closed one when it reports success.
+                let rest = std::thread::spawn(move || lines.map_while(Result::ok).collect::<Vec<_>>().join("\n"));
+                *GH_REFRESH.lock().map_err(|e| e.to_string())? = Some((child, rest));
+                return Ok(code);
+            }
+            seen.push(line);
+        }
+        let _ = child.wait();
+        Err(seen.join("\n").trim().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Waits until the refresh `gh_refresh_start` began has ended: Ok once the viewer approved and
+/// `gh` stored the new token, Err with `gh`'s last words when it failed, expired or was stopped.
+#[tauri::command]
+async fn gh_refresh_wait() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let (mut child, rest) = GH_REFRESH.lock().map_err(|e| e.to_string())?.take().ok_or("no refresh running")?;
+        let status = child.wait().map_err(|e| e.to_string())?;
+        let output = rest.join().unwrap_or_default();
+        if status.success() { Ok(()) } else { Err(output.lines().last().unwrap_or("gh failed").to_string()) }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Orca's command-line entry in its app bundle, see `docs/reference/orca.md`.
@@ -253,7 +311,7 @@ pub fn run() {
             calendar::calendar_remove,
             calendar::calendar_settings,
             calendar::calendar_status,
-            gh_token, log_write, log_reveal, orca, orca_activate, repo_checkouts, system_locale
+            gh_token, gh_refresh_start, gh_refresh_wait, log_write, log_reveal, orca, orca_activate, repo_checkouts, system_locale
         ])
         .setup(|app| {
             // The web view picks the item; the window must come forward first, also when hidden.
