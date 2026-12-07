@@ -3,6 +3,8 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Budget, Scope } from "../../github/client";
+import type { GhState } from "../../github/token";
+import { welcomeStep } from "../welcome";
 import { revealLog, type LogLevel } from "../../log";
 import type { Org, Reopen } from "../../model";
 import type { MovesUp } from "../assignments";
@@ -29,6 +31,8 @@ import { isDemo } from "../../demo/flag";
 import { OrbShuffle } from "./OrbShuffle";
 import { OrgPicker } from "./OrgPicker";
 import { ScopeNotice } from "./ScopeNotice";
+import { SignIn } from "./SignIn";
+import { WelcomeSteps } from "./WelcomeSteps";
 import { OrgSelect } from "./OrgSelect";
 import { RepoFilterEditor } from "./RepoFilterEditor";
 import { UsageMeter } from "./UsageMeter";
@@ -85,8 +89,10 @@ interface Props {
   memberOrgs: Org[];
   /** Required token scopes the token lacks; shown above the organizations with the way to add them. */
   missingScopes: Scope[];
-  /** Called after the missing scopes were added. */
-  onScopesAdded: () => void;
+  /** Whether `gh` is installed and logged in; the welcome signs in first while it is not. */
+  ghState: GhState | null;
+  /** Called after a sign-in or added scopes, and to check `gh` again. */
+  onTokenChanged: () => void;
   /** Every attribute the Assigned to me table can show for the loaded items. */
   attributes: AttributeOption[];
   /** GitHub API usage, shown under General. */
@@ -105,7 +111,7 @@ interface Props {
   onSeen: (keys: readonly string[]) => void;
 }
 
-export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs, missingScopes, onScopesAdded, me, usage, boards, attributes, statusCount, onResetStatuses, seenSettings, onSeen }: Props) {
+export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs, missingScopes, ghState, onTokenChanged, me, usage, boards, attributes, statusCount, onResetStatuses, seenSettings, onSeen }: Props) {
   const [active, setActive] = useState<Section>("general");
   // Chips stay for the whole visit, so a section opened now still shows what was new in it.
   const [fresh] = useState(() => new Set<string>(unseenSettings(seenSettings)));
@@ -178,6 +184,9 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
   }, [welcome]);
 
   const section = welcome ? "orgs" : active;
+  const [skippedScopes, setSkippedScopes] = useState(false);
+  const step = welcomeStep(ghState, missingScopes, skippedScopes);
+  const picking = !welcome || step === "orgs";
 
   useEffect(() => {
     if (!welcome) onSeen(unseenSettings(seenSettings, section));
@@ -192,7 +201,7 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
         {...DIALOG_MOTION}
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && modifiersOf(e).mod && welcome) start();
+          if (e.key === "Enter" && modifiersOf(e).mod && welcome && step === "orgs") start();
         }}
       >
         {!welcome && (
@@ -212,7 +221,17 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           {welcome && (
             <>
               <h2>{t("settings.welcome")}</h2>
-              <p className="dialog-intro">{t("settings.welcomeIntro")}</p>
+              <WelcomeSteps current={step} />
+              <p className="dialog-intro">{t(step === "orgs" ? "settings.welcomeIntro" : "welcome.intro")}</p>
+              {step === "signin" && <SignIn state={ghState} onSignedIn={onTokenChanged} />}
+              {step === "scopes" && (
+                <>
+                  <ScopeNotice missing={missingScopes} onAdded={onTokenChanged} />
+                  <button className="btn welcome-skip" onClick={() => setSkippedScopes(true)}>
+                    {t("welcome.skip")}
+                  </button>
+                </>
+              )}
             </>
           )}
           {!welcome && (
@@ -225,8 +244,8 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           )}
           {!welcome && section !== "untracked" && <p className="dialog-intro">{t(`settings.intro.${section}`)}</p>}
 
-          {section === "orgs" && <ScopeNotice missing={missingScopes} onAdded={onScopesAdded} />}
-          {section === "orgs" && <OrgPicker memberOrgs={owners} hidden={orgsHidden} selected={orgs} onChange={(next) => change({ orgs: next })} />}
+          {section === "orgs" && picking && <ScopeNotice missing={missingScopes} onAdded={onTokenChanged} />}
+          {section === "orgs" && picking && <OrgPicker memberOrgs={owners} hidden={orgsHidden} selected={orgs} onChange={(next) => change({ orgs: next })} />}
           {section === "orgs" && !welcome && orgs.length === 0 && (
             <small className="settings-warning">{t("settings.noOrgWarning")}</small>
           )}
@@ -524,7 +543,7 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           )}
         </div>
 
-        {welcome && (
+        {welcome && step === "orgs" && (
           <div className="dialog-actions">
             <button className="btn primary" onClick={start}>
               {t("settings.start")} <kbd>⌘↵</kbd>

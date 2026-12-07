@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ghToken } from "../github/token";
+import { ghStatus, ghToken, type GhState } from "../github/token";
 import { ASK_RULES_DEFAULT, classify, type Classified } from "../classify";
 import { lastBudget, missingScopes, pointsSpent, RateLimitError, tokenScopes, type Budget, type Scope } from "../github/client";
 import { addRequested, canDelta, covers, decodeScope, DELTA_OVERLAP_MS, encodeScope, findTransfers, livePending, mergeDelta, mergeReloaded, trackPending, transferCandidates, withPending, unseenReviews, widensClosed, withdrawReviews, withinClosedWindow, type Coverage, type PendingChange } from "../github/delta";
@@ -35,8 +35,10 @@ export interface Inbox {
   pausedUntil: Date | null;
   /** Required token scopes the current token lacks; empty when complete or unknown. */
   missingScopes: Scope[];
-  /** Reads the token's scopes and the viewer's organizations again, e.g. after scopes were added. */
+  /** Reads where `gh` stands, the token's scopes and the viewer's organizations again, e.g. after a sign-in. */
   checkToken: () => Promise<void>;
+  /** Whether `gh` is installed and logged in, as of the last `checkToken`; null before it. */
+  ghState: GhState | null;
   /** Organizations the viewer belongs to, for the settings; empty until the first fetch. */
   memberOrgs: Org[];
   fetchedAt: Date | null;
@@ -352,10 +354,15 @@ export function useInbox(): Inbox {
     [],
   );
 
+  const [gh, setGh] = useState<GhState | null>(null);
   const readToken = useCallback(
-    async (token: string) => {
+    async (state: GhState) => {
       try {
-        await checkScopes(token);
+        const token = state === "ready" ? await ghToken() : null;
+        if (token) await checkScopes(token);
+        // Only now, so the first start does not show the organizations before the scopes are known.
+        setGh(state);
+        if (!token) return;
         const viewer = await fetchViewer(token);
         setMe(viewer.login);
         setMyName(viewer.name);
@@ -366,7 +373,7 @@ export function useInbox(): Inbox {
     },
     [checkScopes],
   );
-  const checkToken = useCallback(() => ghToken().then(readToken, (e: unknown) => log.debug("token check failed", { error: String(e) })), [readToken]);
+  const checkToken = useCallback(() => ghStatus().then(readToken, (e: unknown) => log.debug("token check failed", { error: String(e) })), [readToken]);
 
   // Before any organization is picked `refresh` does not run, so the picker learns here what the token can see.
   const unpicked = store !== null && settings.orgs.length === 0;
@@ -857,6 +864,7 @@ export function useInbox(): Inbox {
     myAvatar,
     missingScopes: missing,
     checkToken,
+    ghState: gh,
     pausedUntil: paused,
     usage,
     memberOrgs,

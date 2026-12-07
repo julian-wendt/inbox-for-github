@@ -460,7 +460,7 @@ export default function App() {
 
   const welcome = inbox.ready && inbox.settings.orgs.length === 0;
   // A full refresh, since a narrower token left private or organization items out.
-  const scopesAdded = () => void inbox.checkToken().then(() => inbox.refresh(true));
+  const tokenChanged = () => void inbox.checkToken().then(() => inbox.refresh(true));
   const toggleTheme = () => {
     const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
     void inbox.saveSettings({ ...inbox.settings, theme: dark ? "light" : "dark" });
@@ -1297,7 +1297,7 @@ export default function App() {
         myName={inbox.myName}
         myAvatar={inbox.myAvatar}
         missingScopes={inbox.missingScopes}
-        onScopesAdded={scopesAdded}
+        onTokenChanged={tokenChanged}
         calendarAccess={calendarAccess}
         loading={inbox.loading}
         fetchedAt={inbox.fetchedAt}
@@ -1585,7 +1585,8 @@ export default function App() {
           boards={boards}
           memberOrgs={inbox.memberOrgs}
           missingScopes={inbox.missingScopes}
-          onScopesAdded={scopesAdded}
+          ghState={inbox.ghState}
+          onTokenChanged={tokenChanged}
           me={inbox.me}
           usage={inbox.usage}
           attributes={attributes}

@@ -404,6 +404,32 @@
   height: auto;
 }
 
+.welcome-steps {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-s);
+  list-style: none;
+}
+
+.welcome-steps li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.welcome-steps li.on {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.welcome-skip {
+  justify-self: start;
+  margin-top: 8px;
+}
+
 .settings-nav {
   display: grid;
   align-content: start;
