@@ -520,6 +520,20 @@
   justify-items: center;
   margin-top: 24px;
   color: var(--text-muted);
+  font-size: var(--fs-m);
+}
+
+.welcome-terminal .scope-command {
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+}
+
+.welcome-terminal .scope-command code {
+  font-size: var(--fs-s);
+}
+
+.welcome-terminal small {
   font-size: var(--fs-s);
 }
 
