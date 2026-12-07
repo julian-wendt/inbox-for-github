@@ -439,8 +439,8 @@
 .welcome-glyph {
   display: grid;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   place-items: center;
   border-radius: 50%;
   background: var(--control-fill);
