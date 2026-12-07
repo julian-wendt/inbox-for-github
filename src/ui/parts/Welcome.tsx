@@ -22,7 +22,8 @@ type Step = "hello" | WelcomeStep;
  * The first start, over the whole window: a greeting with the app icon, then the steps
  * `welcomeStep` picks (sign in or install `gh`, add the missing scopes or skip them, set the look
  * and notifications, pick the organizations), each under a small symbol. Back goes one step
- * back, as far as the steps already done allow; ⌘↵ presses the step's main button.
+ * back, as far as the steps already done allow; ⌘↵ presses the step's main button. Sign-in and
+ * scopes also show the Terminal command, and the token is read again when the window regains focus.
  *
  * @param owners   The organizations to pick from, the viewer's own repositories first (`pickerOwners`).
  * @param gh       Where `gh` stands; null while unknown.
@@ -68,6 +69,14 @@ export function Welcome(props: {
     else setEntered(false);
   };
 
+  const terminal = (kind === "signin" || kind === "scopes") && !flow.busy;
+  useEffect(() => {
+    if (!terminal) return;
+    const onFocus = () => void onTokenChanged();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [terminal, onTokenChanged]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" && modifiersOf(e).mod && main && !main.off) main.run();
@@ -101,11 +110,12 @@ export function Welcome(props: {
             )}
             {flow.failed && <small className="settings-warning">{t("scopes.failed", { error: flow.failed })}</small>}
             {kind === "missing" && <CopyCommand command={command} />}
-            {(kind === "signin" || kind === "scopes") && (
-              <details className="welcome-terminal">
-                <summary>{t("welcome.terminal")}</summary>
+            {(kind === "signin" || kind === "scopes") && flow.code === null && (
+              <div className="welcome-terminal">
+                <span className="welcome-or">{t("welcome.terminal")}</span>
                 <CopyCommand command={command} />
-              </details>
+                <small>{t("welcome.terminalHint")}</small>
+              </div>
             )}
             {kind === "prefs" && (
               <div className="welcome-prefs">

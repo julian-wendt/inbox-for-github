@@ -630,5 +630,7 @@ Test-PR, z. B. im Repo `inbox-for-github`.
       der Bestätigung kommt „So soll die App sein“. „Zurück“ führt zur Begrüßung.
 - [ ] „So soll die App sein“: Farbschema wechselt das Fenster sofort, Mitteilungen schaltet um;
       „Weiter“ führt zu „Organisationen wählen“, „Zurück“ von dort wieder hierher.
+- [ ] Anmelden und Rechte zeigen unter „oder im Terminal“ den Befehl zum Kopieren; nach dem Befehl im
+      Terminal und zurück ins Fenster geht die Seite von selbst weiter.
 - [ ] Ohne `gh` (`?first&gh=missing`): `brew install gh` und „Erneut prüfen“.
 - [ ] „Zur Inbox“ ist aus, bis eine Organisation gewählt ist, und schließt die Seite.

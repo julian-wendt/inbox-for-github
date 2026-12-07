@@ -484,7 +484,7 @@
 
 /* The page's buttons are larger than the app's, so a step's one decision stands out. */
 .welcome .dialog-actions .btn {
-  height: 32px;
+  height: 40px;
   padding: 0 20px;
 }
 
@@ -519,13 +519,27 @@
 
 .welcome-terminal {
   display: grid;
+  align-self: stretch;
   gap: 8px;
+  justify-items: center;
+  margin-top: 24px;
   color: var(--text-muted);
   font-size: var(--fs-s);
 }
 
-.welcome-terminal summary {
-  cursor: pointer;
+/* "or in the Terminal" between two hairlines, as a fork between the button and the command. */
+.welcome-or {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-self: stretch;
+}
+
+.welcome-or::before,
+.welcome-or::after {
+  flex: 1;
+  border-top: 1px solid var(--border);
+  content: "";
 }
 
 .settings-nav {
