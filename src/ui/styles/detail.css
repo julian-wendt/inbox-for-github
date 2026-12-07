@@ -793,8 +793,11 @@
   overflow-wrap: break-word;
 }
 
+/* Shaped like a label; the negative margin takes back the padding, so the letters keep their place. */
 .reply-backdrop mark {
-  border-radius: var(--radius-s);
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--blue) var(--tint), transparent);
   color: transparent;
 }
