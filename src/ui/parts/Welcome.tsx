@@ -1,4 +1,4 @@
-import { Building2, KeyRound, LogIn, SlidersHorizontal, Terminal } from "lucide-react";
+import { Building2, KeyRound, SlidersHorizontal, Terminal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import appIcon from "../../../src-tauri/icons/icon.svg?url";
@@ -14,6 +14,7 @@ import { useDeviceFlow } from "../useDeviceFlow";
 import { welcomeStep, type WelcomeStep } from "../welcome";
 import { useWelcomeWindow } from "../useWelcomeWindow";
 import { CopyCommand } from "./CopyCommand";
+import { GitHubMark } from "./GitHubMark";
 import { OrgPicker } from "./OrgPicker";
 import { Choice, Toggle } from "./SettingsDialog";
 
@@ -156,7 +157,7 @@ export function Welcome(props: {
   );
 }
 
-const ICONS = { checking: Terminal, missing: Terminal, signin: LogIn, scopes: KeyRound, prefs: SlidersHorizontal, orgs: Building2 };
+const ICONS = { checking: Terminal, missing: Terminal, signin: GitHubMark, scopes: KeyRound, prefs: SlidersHorizontal, orgs: Building2 };
 
 /** The symbol above a step after the greeting, in a quiet circle. */
 function StepIcon({ kind }: { kind: keyof typeof ICONS }) {

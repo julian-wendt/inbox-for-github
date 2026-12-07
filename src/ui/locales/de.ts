@@ -814,7 +814,7 @@ export const de: Messages = {
   "welcome.signin.text": "Die App liest GitHub über die GitHub CLI. Sie nutzt deren Anmeldung und speichert deinen Token nie.",
   "welcome.scopes.title": "Rechte ergänzen",
   "welcome.scopes.text": "Deiner Anmeldung fehlen Rechte, die die App braucht:",
-  "welcome.prefs.title": "So soll die App sein",
+  "welcome.prefs.title": "Darstellung & Mitteilungen",
   "welcome.prefs.text": "Zwei Dinge für den Anfang; alles Weitere steht in den Einstellungen.",
   "welcome.prefs.notificationsHint": "Eine macOS-Mitteilung für jedes Item, das neu in deiner Inbox landet.",
   "welcome.next": "Weiter",

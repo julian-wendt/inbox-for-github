@@ -812,7 +812,7 @@ export const en = {
   "welcome.signin.text": "The app reads GitHub through the GitHub CLI. It uses the CLI's sign-in and never stores your token.",
   "welcome.scopes.title": "Add permissions",
   "welcome.scopes.text": "Your sign-in lacks permissions the app needs:",
-  "welcome.prefs.title": "Make it yours",
+  "welcome.prefs.title": "Look and notifications",
   "welcome.prefs.text": "Two things to start with; the settings hold the rest.",
   "welcome.prefs.notificationsHint": "A macOS notification for every item that lands in your inbox.",
   "welcome.next": "Next",
