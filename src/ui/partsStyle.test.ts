@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /** The component side of docs/conventions/style-guide.md: icon sizes, strokes and motion. */
-const ICON_SIZES = new Set(["12", "14", "16", "20", "40"]);
+const ICON_SIZES = new Set(["12", "14", "16", "20", "52"]);
 const AVATAR_SIZES = new Set(["18", "20", "28", "34"]);
 const STROKES = new Set(["1.75", "2.2"]);
 
