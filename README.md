@@ -67,8 +67,8 @@ The help (?) shows the same under "General".
 - macOS, Node 26+ (the version in `.node-version`) and npm
 - Rust (`brew install rustup && rustup default stable`)
 - GitHub CLI, logged in: `gh auth login`. The app needs the scopes `repo`, `read:org` and
-  `project`; if one is missing, it says so and shows the command that adds it
-  (`gh auth refresh -s repo,read:org,project`).
+  `project`; if one is missing, it says so and adds it after your approval on GitHub
+  (or by hand: `gh auth refresh -s repo,read:org,project`).
 
 ## Run
 

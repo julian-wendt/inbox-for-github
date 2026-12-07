@@ -194,8 +194,18 @@ over a dropped page of 50 and the page of 25 after it, where a page of 25 alone 
 
 ## Token scopes
 
-`REQUIRED_SCOPES`: `repo`, `read:org`, `project`. A missing one shows a notice with the command
-`gh auth refresh -s repo,read:org,project`.
+`REQUIRED_SCOPES`: `repo`, `read:org`, `project`. A missing one shows a notice, in the sidebar
+and above the organizations in the settings and the welcome dialog. Its button runs
+`gh auth refresh -h github.com -s <missing>` in the background (`gh_refresh_start`,
+`gh_refresh_wait`); the command to copy stays below it. The app checks the token as soon as no
+organization is picked, since `refresh` does not run then.
+
+Without a terminal, `gh auth refresh` neither prompts nor opens the browser: it prints
+`! One-time code (XXXX-XXXX) copied to clipboard` and the URL `https://github.com/login/device`
+to stderr, then waits until the viewer approves there (gh 2.106.1, tried 2026-12-07 with stdin
+from `/dev/null`). GitHub asks every new scope of the viewer; no app can add one on its own.
+Without `read:org`, `viewer.organizations` leaves out the viewer's organizations, so the
+picker cannot tell membership (issue #185).
 
 ## Writes
 

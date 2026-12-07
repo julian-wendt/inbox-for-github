@@ -620,3 +620,8 @@ Test-PR, z. B. im Repo `inbox-for-github`.
       Doppelpunkt; „Aktualisieren“ listet darunter die fünf Arten, in beiden Sprachen.
 - [ ] Optional Token-Hinweis: `gh auth refresh -r project` entfernt das Recht, nach ⌘R erscheint
       der Kasten in der Sidebar, der kopierte Befehl fügt es wieder hinzu.
+- [ ] „Rechte ergänzen“ zeigt einen Code und öffnet `github.com/login/device`; nach der
+      Bestätigung dort verschwindet der Kasten und die Inbox lädt neu.
+- [ ] Erster Start ohne `read:org` (Demo: `?first&scopes=repo,project` in der Adresse): der
+      Begrüßungsdialog zeigt den Kasten über der Auswahl; nach „Rechte ergänzen“ erscheinen
+      die Organisationen.
