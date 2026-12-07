@@ -603,7 +603,7 @@ export const en = {
   "settings.openAt.top": "Top",
   "settings.openAt.relevant": "Relevant spot",
   "settings.openAt.latest": "Latest entries",
-  "settings.openAtHint": "Top: the description. Latest entries: the end of the activities. Relevant spot: the mention that brought the item in, else what is new since your last visit, else the description.",
+  "settings.openAtHint": "Top: the description. Latest entries: the newest activity. Relevant spot: the mention that brought the item in, else what is new since your last visit, else the description.",
   "table.newMark": "New",
   "table.newMarkHint": "Assigned to you since you last opened it.",
   "focus.sinceYesterday": "Since yesterday",

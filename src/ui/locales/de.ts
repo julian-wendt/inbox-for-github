@@ -605,7 +605,7 @@ export const de: Messages = {
   "settings.openAt.top": "Oben",
   "settings.openAt.relevant": "Relevante Stelle",
   "settings.openAt.latest": "Neueste Einträge",
-  "settings.openAtHint": "Oben: die Beschreibung. Neueste Einträge: das Ende der Aktivitäten. Relevante Stelle: die Erwähnung, die das Item hergeholt hat, sonst was neu ist seit deinem letzten Besuch, sonst die Beschreibung.",
+  "settings.openAtHint": "Oben: die Beschreibung. Neueste Einträge: die neueste Aktivität. Relevante Stelle: die Erwähnung, die das Item hergeholt hat, sonst was neu ist seit deinem letzten Besuch, sonst die Beschreibung.",
   "table.newMark": "Neu",
   "table.newMarkHint": "Dir zugewiesen, seit du es zuletzt geöffnet hast.",
   "focus.sinceYesterday": "Seit gestern",
