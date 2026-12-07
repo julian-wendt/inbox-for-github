@@ -568,11 +568,13 @@
 
 .md a {
   color: var(--accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
 }
 
 .md a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 .md code {
