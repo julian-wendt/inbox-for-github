@@ -366,13 +366,13 @@ export function useInbox(): Inbox {
     },
     [checkScopes],
   );
-  const checkToken = useCallback(() => ghToken().then(readToken), [readToken]);
+  const checkToken = useCallback(() => ghToken().then(readToken, (e: unknown) => log.debug("token check failed", { error: String(e) })), [readToken]);
 
   // Before any organization is picked `refresh` does not run, so the picker learns here what the token can see.
   const unpicked = store !== null && settings.orgs.length === 0;
   useEffect(() => {
-    if (unpicked) void ghToken().then(readToken);
-  }, [unpicked, readToken]);
+    if (unpicked) void checkToken();
+  }, [unpicked, checkToken]);
 
   const refresh = useCallback(async (full = false): Promise<boolean> => {
     if (!store || settings.orgs.length === 0) return false;

@@ -36,7 +36,31 @@ fn gh_token() -> Result<String, String> {
 /// The scopes the app may ask `gh` to add; anything else from the web view is refused.
 const GH_SCOPES: [&str; 3] = ["repo", "read:org", "project"];
 /// The `gh auth refresh` that waits for the viewer's approval on GitHub, and the reader of its remaining output.
-static GH_REFRESH: Mutex<Option<(Child, JoinHandle<String>)>> = Mutex::new(None);
+struct GhRefresh {
+    child: Child,
+    rest: JoinHandle<String>,
+}
+static GH_REFRESH: Mutex<Option<GhRefresh>> = Mutex::new(None);
+/// What `gh_refresh_wait` answers when a newer start replaced its refresh.
+const GH_REFRESH_REPLACED: &str = "replaced";
+
+/// Stops a waiting `gh auth refresh`, so its approval can no longer store a token.
+fn stop_gh_refresh() {
+    if let Some(mut old) = GH_REFRESH.lock().ok().and_then(|mut slot| slot.take()) {
+        let _ = old.child.kill();
+        let _ = old.child.wait();
+    }
+}
+
+/// The one-time code in a line of `gh`'s device flow: `! One-time code (ACCE-4DB5) copied to
+/// clipboard`, or `First copy your one-time code: ACCE-4DB5` when the clipboard is not reachable.
+fn device_code(line: &str) -> Option<String> {
+    let code = match line.split_once("code (") {
+        Some((_, rest)) => rest.split_once(')')?.0,
+        None => line.split_once("code: ")?.1,
+    };
+    Some(code.trim().to_string()).filter(|c| !c.is_empty())
+}
 
 /// Starts `gh auth refresh` for `scopes` in the background and returns the one-time code the
 /// viewer enters at <https://github.com/login/device>; `gh` also copies it to the clipboard.
@@ -50,9 +74,7 @@ async fn gh_refresh_start(scopes: Vec<String>) -> Result<String, String> {
         return Err("unknown scope".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
-        if let Some((mut old, _)) = GH_REFRESH.lock().map_err(|e| e.to_string())?.take() {
-            let _ = old.kill();
-        }
+        stop_gh_refresh();
         let args = ["auth", "refresh", "-h", "github.com", "-s", &scopes.join(",")];
         let mut child = GH_CANDIDATES
             .iter()
@@ -61,10 +83,10 @@ async fn gh_refresh_start(scopes: Vec<String>) -> Result<String, String> {
         let mut lines = BufReader::new(child.stderr.take().ok_or("no output")?).lines();
         let mut seen = Vec::new();
         for line in lines.by_ref().map_while(Result::ok) {
-            if let Some(code) = line.split_once("code (").and_then(|(_, rest)| rest.split_once(')')).map(|(code, _)| code.to_string()) {
+            if let Some(code) = device_code(&line) {
                 // Draining keeps the pipe open; `gh` fails on a closed one when it reports success.
                 let rest = std::thread::spawn(move || lines.map_while(Result::ok).collect::<Vec<_>>().join("\n"));
-                *GH_REFRESH.lock().map_err(|e| e.to_string())? = Some((child, rest));
+                *GH_REFRESH.lock().map_err(|e| e.to_string())? = Some(GhRefresh { child, rest });
                 return Ok(code);
             }
             seen.push(line);
@@ -77,14 +99,23 @@ async fn gh_refresh_start(scopes: Vec<String>) -> Result<String, String> {
 }
 
 /// Waits until the refresh `gh_refresh_start` began has ended: Ok once the viewer approved and
-/// `gh` stored the new token, Err with `gh`'s last words when it failed, expired or was stopped.
+/// `gh` stored the new token, Err with `gh`'s last words when it failed or expired, and Err
+/// `GH_REFRESH_REPLACED` when a newer start stopped it.
 #[tauri::command]
 async fn gh_refresh_wait() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        let (mut child, rest) = GH_REFRESH.lock().map_err(|e| e.to_string())?.take().ok_or("no refresh running")?;
-        let status = child.wait().map_err(|e| e.to_string())?;
-        let output = rest.join().unwrap_or_default();
-        if status.success() { Ok(()) } else { Err(output.lines().last().unwrap_or("gh failed").to_string()) }
+        let pid = GH_REFRESH.lock().map_err(|e| e.to_string())?.as_ref().map(|r| r.child.id()).ok_or(GH_REFRESH_REPLACED)?;
+        loop {
+            {
+                let mut slot = GH_REFRESH.lock().map_err(|e| e.to_string())?;
+                let running = slot.as_mut().filter(|r| r.child.id() == pid).ok_or(GH_REFRESH_REPLACED)?;
+                if let Some(status) = running.child.try_wait().map_err(|e| e.to_string())? {
+                    let output = slot.take().map(|r| r.rest.join().unwrap_or_default()).unwrap_or_default();
+                    return if status.success() { Ok(()) } else { Err(output.lines().last().unwrap_or("gh failed").to_string()) };
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
     })
     .await
     .map_err(|e| e.to_string())?
@@ -331,9 +362,24 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|_app, _event| {
+            if let tauri::RunEvent::Exit = _event {
+                stop_gh_refresh();
+            }
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = _event {
                 show_main_window(_app);
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::device_code;
+
+    #[test]
+    fn reads_the_device_code_from_either_line() {
+        assert_eq!(device_code("! One-time code (ACCE-4DB5) copied to clipboard").as_deref(), Some("ACCE-4DB5"));
+        assert_eq!(device_code("! First copy your one-time code: ACCE-4DB5").as_deref(), Some("ACCE-4DB5"));
+        assert_eq!(device_code("Open this URL to continue in your web browser: https://github.com/login/device"), None);
+    }
 }

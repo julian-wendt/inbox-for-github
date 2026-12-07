@@ -22,6 +22,7 @@ export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: (
   const [copied, setCopied] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   if (missing.length === 0) return null;
   const command = `gh auth refresh -s ${REQUIRED_SCOPES.join(",")}`;
   const copy = () => {
@@ -29,6 +30,7 @@ export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: (
   };
   const add = async () => {
     setFailed(null);
+    setBusy(true);
     try {
       const started = await addScopes(missing);
       setCode(started.code);
@@ -36,9 +38,11 @@ export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: (
       await started.done;
       onAdded();
     } catch (e) {
-      setFailed(String(e));
+      // Another notice started a newer refresh, which replaced this one.
+      if (String(e) !== "replaced") setFailed(String(e));
     } finally {
       setCode(null);
+      setBusy(false);
     }
   };
   return (
@@ -54,7 +58,7 @@ export function ScopeNotice({ missing, onAdded }: { missing: Scope[]; onAdded: (
         ))}
       </ul>
       {code === null ? (
-        <button className="btn primary" onClick={() => void add()}>
+        <button className="btn primary" disabled={busy} onClick={() => void add()}>
           {t("scopes.add")}
         </button>
       ) : (
