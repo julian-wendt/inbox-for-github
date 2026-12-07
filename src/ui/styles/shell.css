@@ -376,16 +376,29 @@
   box-shadow: var(--shadow-pop);
 }
 
-/* Navigation left, the chosen section right, actions across the bottom; a fixed height keeps
-   the dialog from jumping when switching sections. */
+/* Navigation left, the chosen section right; the welcome's actions across the bottom. */
 .dialog.settings {
   position: relative;
   display: grid;
   grid-template-columns: var(--settings-nav-w) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
-  width: min(var(--settings-w), calc(100vw - var(--dialog-margin)));
-  height: min(var(--settings-h), var(--dialog-max-h));
   overflow: hidden;
+}
+
+/* Settings fill the window like a page of their own; the app stays as it was underneath. */
+.overlay.settings-overlay {
+  place-items: stretch;
+  padding-top: 0;
+  background: var(--panel);
+  backdrop-filter: none;
+}
+
+.dialog.settings.page {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .dialog.settings.welcome {
@@ -394,27 +407,21 @@
   height: auto;
 }
 
+/* Starts below the traffic lights of the overlay title bar. */
 .settings-nav {
   display: grid;
   align-content: start;
   gap: 2px;
-  padding: 20px 10px;
+  padding: 48px 10px 16px;
+  border-right: 1px solid var(--divider);
+  overflow-y: auto;
 }
 
-.dialog .settings-nav h2,
 .settings-heading {
   margin: 0;
-  font-size: var(--fs-l);
+  color: var(--text);
+  font-size: var(--fs-m);
   font-weight: 600;
-  line-height: 24px;
-}
-
-.dialog .settings-nav h2 {
-  margin: 0 8px 20px;
-}
-
-.settings-heading {
-  margin-bottom: 2px;
 }
 
 .dialog.settings strong {
@@ -424,12 +431,10 @@
 .settings-body {
   display: grid;
   align-content: start;
-  gap: 20px;
-  padding: 0 max(0px, calc(24px - var(--gutter, 0px))) 24px 24px;
   overflow-y: auto;
 }
 
-/* The section's title and the close button stay in view, on the panel's own color, while the settings scroll beneath. */
+/* The way to the section and the close button stay in view while the settings scroll beneath. */
 .settings-head {
   position: sticky;
   top: 0;
@@ -437,16 +442,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0 6px;
+  height: 44px;
+  padding: 0 16px 0 32px;
+  border-bottom: 1px solid var(--divider);
   background: var(--panel);
+  color: var(--text-muted);
 }
 
-.settings-head .settings-heading {
-  margin: 0;
+.settings-path {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .settings-head .dialog-close {
   position: static;
+}
+
+.settings-page {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  justify-self: center;
+  width: 100%;
+  max-width: var(--reading-w);
+  padding: 24px 32px;
+}
+
+.dialog.settings.welcome .settings-page {
+  padding: 20px 24px 24px;
 }
 
 .dialog-close {

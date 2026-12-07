@@ -110,6 +110,10 @@ selectors their values in order.
 |---|---|---|---|---|---|---|---|
 | Pane header `.pane-header` | 44 | `0 16px` | 8 | title `m`/600 | `--text` | `--panel`, `--divider` below | — |
 | Dialog `.dialog` | — | — | — | title `l`/600 | `--text` | `--panel`, `--border`, `--shadow-pop` | `l` |
+| Settings page `.dialog.settings.page` (fills the window; the app stays underneath as it was) | window | — | — | — | `--text` | `--panel`, no line or shadow | — |
+| Settings navigation `.settings-nav` (sections as the sidebar's items and headings, groups GitHub and Inbox) | — | `48px 10px 16px`, below the traffic lights | 2 | — | — | `--divider` right | — |
+| Settings head `.settings-head` (the way "Settings / General" and ✕) | 44 | `0 16px 0 32px` | — | `m`, section 600 | `--text-muted`, section `--text` | `--panel`, `--divider` below | — |
+| Settings column `.settings-page` (centred, at most `--reading-w`) | — | `24px 32px` | 20 | | | | |
 | Dialog content `.dialog.help`, `.dialog.snooze-picker`, `.dialog.calendar-day` (the palette and Settings lay out their own parts) | — | `20px 24px` | 12 | | | | |
 | Popover `.popover` | — | `12px 16px` | — | `s` | `--text-muted` | as dialog | `l` |
 | Menu `.context-menu`, dropdowns | — | 4 | — | — | — | as dialog | `l` |
@@ -211,7 +215,7 @@ Menus place themselves with `menuPosition` (`src/ui/menuPosition.ts`), pop-ups i
 
 | Property | Allowed |
 |---|---|
-| `line-height` | `1` for one-line boxes, `1.3` for tight multi-line text and titles, `1.5` body, `1.6` Markdown, px only where the line sets a box's height: `16px` tags, `18px` labels, `24px` the Settings heading |
+| `line-height` | `1` for one-line boxes, `1.3` for tight multi-line text and titles, `1.5` body, `1.6` Markdown, px only where the line sets a box's height: `16px` tags, `18px` labels |
 | `opacity` | `0`, `0.5` (disabled, dimmed marks), `1` |
 | `letter-spacing` | `0.04em` small caps, `-0.012em` the detail title, `normal`/`0` to reset |
 

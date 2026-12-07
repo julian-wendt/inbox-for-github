@@ -748,6 +748,8 @@ export const de: Messages = {
   "settings.language": "Sprache",
   "settings.title": "Einstellungen",
   "settings.sections": "Bereiche",
+  "settings.navGroup.github": "GitHub",
+  "settings.navGroup.inbox": "Inbox",
   "settings.close": "Schließen",
   "settings.closeHint": "Schließen (Esc)",
   "settings.section.general": "Allgemein",

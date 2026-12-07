@@ -34,9 +34,7 @@
   --help-h: 720px;
   --palette-w: 760px;
   --palette-list-h: min(540px, 66vh);
-  --settings-w: 880px;
-  --settings-h: 620px;
-  --settings-nav-w: 190px;
+  --settings-nav-w: 240px;
   --settings-label-w: 96px;
   --settings-list-h: 260px;
   --item-popup-w: 940px;
