@@ -231,7 +231,10 @@ export default function App() {
     if (view === "snoozed") return inRepos.filter(isWaiting);
     return inRepos.filter((c) => c.bucket === view);
   };
-  const unreadCounts = useMemo(() => ({ inbox: unreadInboxIds.size, assigned: unreadPlateIds.size }), [unreadInboxIds, unreadPlateIds]);
+  const unreadCounts = useMemo(
+    () => ({ inbox: inRepos.filter((c) => unreadInboxIds.has(c.item.id)).length, assigned: inRepos.filter((c) => unreadPlateIds.has(c.item.id)).length }),
+    [inRepos, unreadInboxIds, unreadPlateIds],
+  );
   // What the view's filters hide of the unread items its sidebar count announces; the views without a count hide nothing.
   const hiding = useMemo(() => {
     const ids = bucket === "inbox" ? unreadInboxIds : bucket === "assigned" ? unreadPlateIds : new Set<string>();
