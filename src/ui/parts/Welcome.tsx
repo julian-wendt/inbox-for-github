@@ -122,7 +122,7 @@ export function Welcome(props: {
             {kind === "orgs" && <OrgPicker memberOrgs={owners} hidden={missing.includes("read:org")} selected={orgs} onChange={setOrgs} />}
           </motion.div>
         </AnimatePresence>
-        <div className="dialog-actions">
+        <div className={`dialog-actions${step === "hello" ? " hello" : ""}`}>
           {step !== "hello" && (
             <button className="btn welcome-back" onClick={back}>
               {t("welcome.back")}

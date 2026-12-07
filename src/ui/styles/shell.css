@@ -478,6 +478,10 @@
   padding-top: 16px;
 }
 
+.welcome .dialog-actions.hello {
+  justify-content: center;
+}
+
 /* The page's buttons are larger than the app's, so a step's one decision stands out. */
 .welcome .dialog-actions .btn {
   height: 32px;
