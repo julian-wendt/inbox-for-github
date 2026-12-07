@@ -239,6 +239,8 @@ export const de: Messages = {
   "activity.linkedSelf": "Du hast #{number} verknüpft",
   "activity.duplicate": "{name} hat es als Duplikat von #{number} markiert",
   "activity.duplicateSelf": "Du hast es als Duplikat von #{number} markiert",
+  "activity.duplicated": "{name} hat #{number} als Duplikat dieses Issues markiert",
+  "activity.duplicatedSelf": "Du hast #{number} als Duplikat dieses Issues markiert",
   "activity.transferred": "{name} hat es aus {repo} hierher verschoben",
   "activity.transferredSelf": "Du hast es aus {repo} hierher verschoben",
   "activity.replied": "{name} hat in {count} Threads geantwortet",

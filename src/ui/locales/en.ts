@@ -237,6 +237,8 @@ export const en = {
   "activity.linkedSelf": "You linked #{number}",
   "activity.duplicate": "{name} marked this as a duplicate of #{number}",
   "activity.duplicateSelf": "You marked this as a duplicate of #{number}",
+  "activity.duplicated": "{name} marked #{number} as a duplicate of this issue",
+  "activity.duplicatedSelf": "You marked #{number} as a duplicate of this issue",
   "activity.transferred": "{name} moved this here from {repo}",
   "activity.transferredSelf": "You moved this here from {repo}",
   "activity.replied": "{name} replied in {count} threads",

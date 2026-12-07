@@ -126,8 +126,8 @@ export type Activity =
   | { kind: "force-pushed" | "auto-merge"; at: string; actor: string }
   /** Someone dismissed the review of `reviewer`. */
   | { kind: "dismissed"; at: string; actor: string; reviewer: string; url?: string }
-  /** A pull request linked to the issue, or the item the issue was marked a duplicate of. */
-  | { kind: "linked" | "duplicate"; at: string; actor: string; number: number; url: string }
+  /** A pull request linked to the issue, the item it was marked a duplicate of, or (`duplicated`) an item marked a duplicate of it. */
+  | { kind: "linked" | "duplicate" | "duplicated"; at: string; actor: string; number: number; url: string }
   /** The issue was moved here from the repository `from` (`owner/name`). */
   | { kind: "transferred"; at: string; actor: string; from: string };
 

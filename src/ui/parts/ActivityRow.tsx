@@ -86,6 +86,10 @@ export function ActivityRow({ shown, me, itemUrl }: { shown: ShownActivity; me: 
       icon = Copy;
       text = say("activity.duplicate", "activity.duplicateSelf", { number: activity.number });
       break;
+    case "duplicated":
+      icon = Copy;
+      text = say("activity.duplicated", "activity.duplicatedSelf", { number: activity.number });
+      break;
     case "transferred":
       icon = ArrowRightLeft;
       text = say("activity.transferred", "activity.transferredSelf", { repo: activity.from });

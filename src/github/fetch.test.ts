@@ -137,6 +137,7 @@ describe("toItem", () => {
           nodes: [
             { __typename: "ConnectedEvent", createdAt: "2026-10-02T00:00:00Z", actor, source: { number: 9, url: "pr-9" }, subject: {} },
             { __typename: "MarkedAsDuplicateEvent", createdAt: "2026-10-03T00:00:00Z", actor, canonical: { number: 4, url: "i-4" } },
+            { __typename: "MarkedAsDuplicateEvent", createdAt: "2026-10-03T00:00:00Z", actor, canonical: { number: 7, url: "https://github.com/octo-org/app/pull/7" }, duplicate: { number: 3, url: "i-3" } },
             { __typename: "ClosedEvent", createdAt: "2026-10-03T00:00:01Z", actor, url: "u-close", stateReason: "DUPLICATE" },
           ],
         },
@@ -145,6 +146,7 @@ describe("toItem", () => {
     expect(item.activities).toEqual([
       { kind: "linked", at: "2026-10-02T00:00:00Z", actor: "anna", number: 9, url: "pr-9" },
       { kind: "duplicate", at: "2026-10-03T00:00:00Z", actor: "anna", number: 4, url: "i-4" },
+      { kind: "duplicated", at: "2026-10-03T00:00:00Z", actor: "anna", number: 3, url: "i-3" },
       { kind: "state", at: "2026-10-03T00:00:01Z", actor: "anna", change: "closed", reason: "DUPLICATE", url: "u-close" },
     ]);
   });

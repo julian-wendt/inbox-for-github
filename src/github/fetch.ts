@@ -79,7 +79,7 @@ const ISSUE_FIELDS = `
       __typename ${ASSIGNED} ${STATE_EVENTS}
       ... on TransferredEvent { ${ACTOR} fromRepository { nameWithOwner } }
       ... on ConnectedEvent { ${ACTOR} subject { ... on PullRequest { number url } } source { ... on PullRequest { number url } } }
-      ... on MarkedAsDuplicateEvent { ${ACTOR} canonical { ... on Issue { number url } ... on PullRequest { number url } } }
+      ... on MarkedAsDuplicateEvent { ${ACTOR} canonical { ... on Issue { number url } ... on PullRequest { number url } } duplicate { ... on Issue { number url } ... on PullRequest { number url } } }
     }
   }
   closedByPullRequestsReferences(first: 5, includeClosedPrs: false) { nodes { number url isDraft author { login } } }
@@ -193,6 +193,7 @@ export interface RawEvent {
   subject?: { number?: number; url?: string } | null;
   source?: { number?: number; url?: string } | null;
   canonical?: { number?: number; url?: string } | null;
+  duplicate?: { number?: number; url?: string } | null;
   fromRepository?: { nameWithOwner: string } | null;
 }
 
@@ -772,9 +773,12 @@ function activitiesOf(raw: RawItem): Activity[] {
         return [{ kind: "dismissed", at, actor, reviewer: e.review?.author?.login ?? "ghost", ...url }];
       case "TransferredEvent":
         return e.fromRepository ? [{ kind: "transferred", at, actor, from: e.fromRepository.nameWithOwner }] : [];
-      case "ConnectedEvent":
       case "MarkedAsDuplicateEvent":
-        return linked?.number && linked.url ? [{ kind: e.__typename === "ConnectedEvent" ? "linked" : "duplicate", at, actor, number: linked.number, url: linked.url }] : [];
+        // GitHub shows the event on both issues; on the canonical one, name the duplicate.
+        if (e.canonical?.url === raw.url && e.duplicate?.number && e.duplicate.url) return [{ kind: "duplicated", at, actor, number: e.duplicate.number, url: e.duplicate.url }];
+        return linked?.number && linked.url ? [{ kind: "duplicate", at, actor, number: linked.number, url: linked.url }] : [];
+      case "ConnectedEvent":
+        return linked?.number && linked.url ? [{ kind: "linked", at, actor, number: linked.number, url: linked.url }] : [];
     }
     if (e.assignee?.login) return [{ kind: e.__typename === "UnassignedEvent" ? "unassigned" : "assigned", at, actor, assignee: e.assignee.login }];
     const reviewer = reviewerName(e.requestedReviewer);
