@@ -81,7 +81,7 @@ Pixel radii of 3px or less are only for drawn marks (repo dot, check box, stop s
 | 14 | beside `--fs-m` text: menu items, buttons with a label (header menus included), segments, the description's head |
 | 16 | icon-only buttons (`.icon-btn`, `.chip-btn`), the sidebar's and Settings' navigation |
 | 20 | beside the detail title, the loading spinner |
-| 28 | the symbol of a first-start step, in its 64px circle |
+| 40 | the symbol of a first-start step, in its 96px circle |
 
 Strokes: Lucide's default (2), `1.75` for the thin day and time marks and the navigation icons,
 `2.2` for colored status icons (`StatusIcon`). Avatars are 18 (chips), 20 (posts, the sidebar's

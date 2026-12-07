@@ -163,7 +163,7 @@ function StepIcon({ kind }: { kind: keyof typeof ICONS }) {
   const Icon = ICONS[kind];
   return (
     <span className="welcome-glyph">
-      <Icon size={28} />
+      <Icon size={40} />
     </span>
   );
 }
