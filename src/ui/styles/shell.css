@@ -940,14 +940,13 @@
   padding: 0 10px;
 }
 
-/* Neighbours that are both on join into one block, rounded only at its ends. */
+/* Neighbours that are both on read as one run, rounded only at its ends. */
 .segmented.multi button.on:has(+ button.on) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
 
 .segmented.multi button.on + button.on {
-  margin-left: -2px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
