@@ -965,6 +965,88 @@
   box-shadow: var(--shadow-raised);
 }
 
+/* Light, dark and auto as small windows: the list at the left, the detail at the right. */
+.theme-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.theme-tile {
+  display: grid;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 500;
+  transition: border-color var(--dur-fade) var(--ease);
+}
+
+.theme-tile:hover {
+  border-color: var(--border-strong);
+}
+
+.theme-tile.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.theme-art {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  height: var(--theme-art-h);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+}
+
+.theme-art-list,
+.theme-art-detail {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px;
+}
+
+.theme-art i {
+  height: 8px;
+  border-radius: var(--radius-s);
+}
+
+.theme-art-detail i:last-child {
+  width: 60%;
+}
+
+.theme-art.light .theme-art-list,
+.theme-art.system .theme-art-list {
+  background: var(--look-light-bg);
+}
+
+.theme-art.light .theme-art-detail {
+  background: var(--look-light-panel);
+}
+
+.theme-art.light i,
+.theme-art.system .theme-art-list i {
+  background: var(--look-light-line);
+}
+
+.theme-art.dark .theme-art-list {
+  background: var(--look-dark-bg);
+}
+
+.theme-art.dark .theme-art-detail,
+.theme-art.system .theme-art-detail {
+  background: var(--look-dark-panel);
+}
+
+.theme-art.dark i,
+.theme-art.system .theme-art-detail i {
+  background: var(--look-dark-line);
+}
+
 .toggle-row {
   display: flex;
   gap: 12px;

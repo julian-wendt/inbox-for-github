@@ -407,7 +407,24 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
             {section === "look" && (
               <>
                 <Field label={t("settings.theme")} hint={t("settings.themeHint")}>
-                  <Choice options={THEMES} value={theme} label={(id) => t(`settings.theme.${id}`)} onChange={(next) => change({ theme: next })} />
+                  <div className="theme-tiles" role="radiogroup" aria-label={t("settings.theme")}>
+                    {THEMES.map((id) => (
+                      <button key={id} role="radio" aria-checked={theme === id} className={`theme-tile${theme === id ? " on" : ""}`} onClick={() => change({ theme: id })}>
+                        <span className={`theme-art ${id}`} aria-hidden>
+                          <span className="theme-art-list">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                          <span className="theme-art-detail">
+                            <i />
+                            <i />
+                          </span>
+                        </span>
+                        {t(`settings.theme.${id}`)}
+                      </button>
+                    ))}
+                  </div>
                 </Field>
                 <Field label={t("settings.group.lists")}>
                   <div className="toggle-card">
@@ -559,7 +576,7 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
  * A field of switches leaves the label to the card's group, or out when the switch names itself.
  *
  * @example
- *   <Field label={t("settings.theme")} hint={t("settings.themeHint")}><Choice … /></Field>
+ *   <Field label={t("usage.title")} hint={t("usage.hint")}><UsageMeter … /></Field>
  */
 function Field({ label, hint, isNew = false, children }: { label?: string; hint?: string; isNew?: boolean; children: ReactNode }) {
   return (
@@ -572,24 +589,6 @@ function Field({ label, hint, isNew = false, children }: { label?: string; hint?
       )}
       {children}
       {hint && <small>{hint}</small>}
-    </div>
-  );
-}
-
-/**
- * A few exclusive choices as a segmented control, the current one marked.
- *
- * @example
- *   <Choice options={THEMES} value={theme} label={(id) => t(`settings.theme.${id}`)} onChange={(theme) => change({ theme })} />
- */
-function Choice<T extends string | number>({ options, value, label, onChange }: { options: readonly T[]; value: T; label: (option: T) => string; onChange: (option: T) => void }) {
-  return (
-    <div className="segmented">
-      {options.map((option) => (
-        <button key={option} className={value === option ? "on" : ""} onClick={() => onChange(option)}>
-          {label(option)}
-        </button>
-      ))}
     </div>
   );
 }

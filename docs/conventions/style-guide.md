@@ -158,6 +158,7 @@ selectors their values in order.
 | Field (input, select, segment field) `.repo-search`, `.org-add input` | 30 | `0 10px` | — | `m` | `--text` | `--bg`, `--border`; focus `--text-faint` | `m` |
 | Text area `.reply-field`, `.private-note textarea` | — | `8px 10px` | — | `m`, comment mono | `--text` | `--bg` (comment: `--panel` in its box) | `m` |
 | Settings dropdown `.select-btn` (a few fixed choices at the right of a settings row; opens the `ContextMenu` with the choice checked) | 30 | `0 10px` | 8 | `m`/500 | `--text`, chevron `--text-muted` | `--control-fill`, no line; hover and open `--control-hover` | `m` |
+| Theme tile `.theme-tile` (Auto, Light, Dark under Appearance; three in a row) | picture `--theme-art-h` | `8px 8px 10px` | 8 | name `m`/500 | `--text` | `--panel`, `--border`; hover `--border-strong`; chosen `--accent` 2 wide (border and inset ring); the picture a small window in the `--look-*` colors, list 30 % at the left, Auto light list and dark detail | `m` |
 | Organization dropdown `.org-select-button` | 40 | `0 12px` | 8 | `m` | `--text` | as field | `m` |
 | Search bar `.search-dock .search-bar` | 36 | `0 8px 0 12px` | 10 | `m` | `--text-muted` (icon), input `--text`, placeholder `--text-muted` | `--control-fill`, no line | `m` |
 | Switch `.switch` | 18 × 32 | knob 14 at 2 | — | — | — | off `--border-strong`, on `--green-fill`, knob white + `--shadow-knob` | full |
