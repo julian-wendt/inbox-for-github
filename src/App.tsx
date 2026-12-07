@@ -477,6 +477,7 @@ export default function App() {
     const previous = todayOf(inbox.settings);
     const at = new Date().toISOString();
     const next = on ? { ...unplan(previous, [c.item.id]), focusDay: localDay() } : withPin(previous, c.item.id, localDay(), at);
+    if (!on) leaveInbox(c);
     const steps = [todayStep([c.item.id], previous, next), logStep(c, on ? "plan-removed" : "plan", on ? undefined : localDay()), ...(on ? [...eventEnds([c]), unhandled(c)] : [handled(c, at), ...seenOnOpen(c), ...followUpEnds(c), ...eventMoves(c, localDay())]), ...extra];
     for (const s of steps) s.run();
     actions.announce(
@@ -508,6 +509,7 @@ export default function App() {
     const at = new Date().toISOString();
     const next = withPlan(previous, c.item.id, day, at);
     const events = day ? eventMoves(c, day) : eventEnds([c]);
+    if (day) leaveInbox(c);
     const steps = [todayStep([c.item.id], previous, next), logStep(c, day ? "plan" : "plan-removed", day ?? undefined), ...(day ? [handled(c, at), ...seenOnOpen(c), ...followUpEnds(c)] : [unhandled(c)]), ...events, ...extra];
     for (const s of steps) s.run();
     actions.announce(
@@ -811,6 +813,8 @@ export default function App() {
     }
     if (selection.selected === id) selection.select(open[at + 1] ?? open[at - 1] ?? null);
   };
+  /** P, T and F take an item out of the inbox; the selection steps on at once, since the item's handled time can land a render before its new status and pass it through the Done bar. */
+  const leaveInbox = (c: Classified) => bucket === "inbox" && moveOn(c.item.id);
   /**
    * A status chosen for an item. "Done" means more where it has more to end: an update is
    * ticked off with a fresh snapshot; an assignment of the table becomes
@@ -879,6 +883,7 @@ export default function App() {
   const followUp = (c: Classified, until: string, notify = false) => {
     if (c.item.closed) return actions.notify(t("closed.noStatus", { number: c.item.number }));
     if (followUpUnchanged(c, until, notify)) return;
+    leaveInbox(c);
     const steps = [...unplanStep([c]), statusStep(c, "snoozed", followUpExtra(c, until, notify)), handled(c), ...seenOnOpen(c)];
     for (const s of steps) s.run();
     actions.announce(
