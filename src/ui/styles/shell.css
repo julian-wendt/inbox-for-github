@@ -976,6 +976,22 @@
   box-shadow: var(--shadow-raised);
 }
 
+/* In settings only the switches keep a fill; fields, times and pickers are a line on the page. */
+.dialog.settings :is(.repo-search, .org-add input, .org-select-button, .time-chip, .time-field .segment-field) {
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.dialog.settings :is(.org-select-button, .time-chip, .time-field .segment-field):hover,
+.dialog.settings .calendar-select .org-select-button:has(+ .calendar-clear:hover) {
+  border-color: var(--border-strong);
+  background: transparent;
+}
+
+.dialog.settings :is(.repo-search, .org-add input, .time-field .segment-field):focus-within {
+  border-color: var(--text-faint);
+}
+
 /* Light, dark and auto as small windows: the list at the left, the detail at the right. */
 .theme-tiles {
   display: grid;

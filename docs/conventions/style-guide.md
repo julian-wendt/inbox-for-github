@@ -155,7 +155,7 @@ selectors their values in order.
 | Filled button `.chip-btn`, with a label `.chip-btn.header-select` | 26 | 0 / `0 8px` | — / 4 | — / `s` | `--text-muted`, hover `--text` | `--control-fill`, hover and open `--control-hover` | `m` |
 | Segmented `.segmented`, its segment `.segmented button` | — / 26 | 2 / `0 12px` | — | — / `m`/500 (on 600) | — / `--text-muted` (on `--text`) | track `--control-fill`, on `--panel` + `--shadow-raised` | `m` / `m − 2px` |
 | Compact segment `.segmented.compact button` | 22 | `0 10px` | — | `s` | as above | | |
-| Field (input, select, segment field) `.repo-search`, `.org-add input` | 30 | `0 10px` | — | `m` | `--text` | `--bg`, `--border`; focus `--text-faint` | `m` |
+| Field (input, select, segment field) `.repo-search`, `.org-add input` | 30 | `0 10px` | — | `m` | `--text` | `--bg`, `--border`; focus `--text-faint`; in Settings, with the time fields and pickers, no fill (only switches keep one) | `m` |
 | Text area `.reply-field`, `.private-note textarea` | — | `8px 10px` | — | `m`, comment mono | `--text` | `--bg` (comment: `--panel` in its box) | `m` |
 | Settings dropdown `.select-btn` (a few fixed choices at the right of a settings row; opens the `ContextMenu` with the choice checked) | 30 | `0 10px` | 8 | `m`/500 | `--text`, chevron `--text-muted` | none, `--border`; hover and open `--border-strong` | `m` |
 | Theme tile `.theme-tile` (Auto, Light, Dark under Appearance; three in a row) | picture `--theme-art-h` | `8px 8px 10px` | 8 | name `m`/500 | `--text` | `--panel`, `--border`; hover `--border-strong`; chosen `--accent` 2 wide (border and inset ring); the picture a small window in the `--look-*` colors, list 30 % at the left, Auto light list and dark detail | `m` |
