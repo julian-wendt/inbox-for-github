@@ -2,6 +2,7 @@ import { ChevronDown, X } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { calendarAccess, calendarAuthorized, writableCalendars, type Calendar } from "../../calendar";
 import type { Settings } from "../../store";
+import { Select, SettingRow } from "./SettingRow";
 import { t } from "../i18n";
 
 /** Lengths of a new calendar event to choose from, in minutes. */
@@ -98,16 +99,10 @@ export function CalendarSettings({ settings, change }: { settings: Settings; cha
         {settings.calendarId && calendars && !chosen && <small className="settings-warning">{t("settings.calendarMissing")}</small>}
         <small>{t("settings.calendarHint")}</small>
       </div>
-      <div className="field">
-        <span>{t("settings.calendarMinutes")}</span>
-        <div className="segmented">
-          {LENGTHS.map((m) => (
-            <button key={m} className={settings.calendarMinutes === m ? "on" : ""} onClick={() => change({ calendarMinutes: m })}>
-              {t("settings.calendarMinutes.value", { count: m })}
-            </button>
-          ))}
-        </div>
-        <small>{t("settings.calendarMinutesHint")}</small>
+      <div className="toggle-card">
+        <SettingRow title={t("settings.calendarMinutes")} hint={t("settings.calendarMinutesHint")}>
+          <Select name={t("settings.calendarMinutes")} options={LENGTHS} value={settings.calendarMinutes} label={(m) => t("settings.calendarMinutes.value", { count: m })} onChange={(calendarMinutes) => change({ calendarMinutes })} />
+        </SettingRow>
       </div>
     </>
   );

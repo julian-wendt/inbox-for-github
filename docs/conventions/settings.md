@@ -9,13 +9,14 @@ take it, so a new key needs no migration.
 1. **Type and default:** add the field to `Settings` with a doc comment saying what it does, and
    its default to `DEFAULT_SETTINGS`.
 2. **Texts:** label and hint keys (`settings.<name>`, `settings.<name>Hint`) in `en.ts` and `de.ts`.
-3. **UI:** a `Field` in `SettingsDialog.tsx` under the fitting section (`general`, `notify`, `look`,
-   `rules`, `boards`, …): label above, control, hint below. A `Toggle` in a `toggle-card` for
-   booleans, also a lone one; `Choice` (a segmented control) for a few choices. Switches that belong together share one `toggle-card`; switches that only refine a
-   main switch go into a `toggle-card-part` under it, disabled while it is off. Every setting
-   gets a hint that says precisely what it does.
+3. **UI:** a `SettingRow` (`src/ui/parts/SettingRow.tsx`) in a `toggle-card` in `SettingsDialog.tsx`
+   under the fitting section (`general`, `notify`, `look`, `rules`, `boards`, …): title and hint
+   at the left, the control at the right. A `Toggle` for booleans, a `Select` (a dropdown) for a
+   few fixed choices. Rows that belong together share one card under a `Field` label as its
+   heading; switches that only refine a main switch go into a `toggle-card-part` under it,
+   disabled while it is off. Every setting gets a hint that says precisely what it does.
 4. **Mark it new:** add the key with its section to `NEW_SETTINGS` (`src/ui/newSettings.ts`) and
-   pass `isNew` to its `Field` or `Toggle`. Drop entries a release or two later.
+   pass `isNew` to its `SettingRow` or `Toggle`. Drop entries a release or two later.
 5. **Use it:** read it from `inbox.settings` in `App.tsx`, or in `useInbox` when it affects fetching.
 6. **Restart** the dev window; the running state has no value for the new key.
 

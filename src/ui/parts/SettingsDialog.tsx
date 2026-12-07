@@ -18,6 +18,7 @@ import { clockOf, clockText } from "../snooze";
 import { toggleWorkday, WEEK, weekdayName } from "../plan";
 import { unseenSettings, type SettingsSection } from "../newSettings";
 import { SegmentField } from "./SegmentField";
+import { NewChip, Select, SettingRow } from "./SettingRow";
 import { CalendarSettings } from "./CalendarSettings";
 import { guessWorkStatus, WORK_STATUSES, type WorkStatus } from "../../workStatus";
 import { combineAttributes, splitAttributes, type AttributeOption } from "../attributes";
@@ -271,88 +272,101 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
 
             {section === "general" && (
               <>
-                <Field label={t("settings.language")} hint={t("settings.languageHint")}>
-                  <Choice options={LANGUAGES.map((l) => l.id)} value={draft.language} label={(id) => LANGUAGES.find((l) => l.id === id)!.title} onChange={(language) => change({ language })} />
-                </Field>
-                <Field label={t("settings.workdays")} hint={t("settings.workdaysHint")}>
-                  <div className="segmented multi">
-                    {WEEK.map((day) => (
-                      <button
-                        key={day}
-                        className={draft.workdays.includes(day) ? "on" : ""}
-                        aria-pressed={draft.workdays.includes(day)}
-                        onClick={() => change({ workdays: toggleWorkday(draft.workdays, day) })}
-                      >
-                        {weekdayName(day)}
-                      </button>
-                    ))}
+                <Field label={t("settings.group.week")}>
+                  <div className="toggle-card">
+                    <SettingRow title={t("settings.language")} hint={t("settings.languageHint")}>
+                      <Select name={t("settings.language")} options={LANGUAGES.map((l) => l.id)} value={draft.language} label={(id) => LANGUAGES.find((l) => l.id === id)!.title} onChange={(language) => change({ language })} />
+                    </SettingRow>
+                    <SettingRow title={t("settings.workdays")} hint={t("settings.workdaysHint")}>
+                      <div className="segmented multi">
+                        {WEEK.map((day) => (
+                          <button
+                            key={day}
+                            className={draft.workdays.includes(day) ? "on" : ""}
+                            aria-pressed={draft.workdays.includes(day)}
+                            onClick={() => change({ workdays: toggleWorkday(draft.workdays, day) })}
+                          >
+                            {weekdayName(day)}
+                          </button>
+                        ))}
+                      </div>
+                    </SettingRow>
+                    <SettingRow title={t("settings.followUpTime")} hint={t("settings.followUpTimeHint")}>
+                      <div className="time-field">
+                        <SegmentField
+                          label={t("settings.followUpTime")}
+                          separator=":"
+                          parts={[
+                            { label: t("snooze.hour"), value: clockOf(draft.followUpTime).hours, segment: HOURS },
+                            { label: t("snooze.minute"), value: clockOf(draft.followUpTime).minutes, segment: MINUTES },
+                          ]}
+                          onChange={(index, value) => change({ followUpTime: clockText({ ...clockOf(draft.followUpTime), [index === 0 ? "hours" : "minutes"]: value }) })}
+                        />
+                      </div>
+                    </SettingRow>
                   </div>
                 </Field>
-                <Field label={t("settings.followUpTime")} hint={t("settings.followUpTimeHint")}>
-                  <div className="time-field">
-                    <SegmentField
-                      label={t("settings.followUpTime")}
-                      separator=":"
-                      parts={[
-                        { label: t("snooze.hour"), value: clockOf(draft.followUpTime).hours, segment: HOURS },
-                        { label: t("snooze.minute"), value: clockOf(draft.followUpTime).minutes, segment: MINUTES },
-                      ]}
-                      onChange={(index, value) => change({ followUpTime: clockText({ ...clockOf(draft.followUpTime), [index === 0 ? "hours" : "minutes"]: value }) })}
-                    />
+                <Field label={t("settings.group.fetch")}>
+                  <div className="toggle-card">
+                    <SettingRow title={t("settings.refresh")} hint={t("settings.refreshHint")}>
+                      <Select name={t("settings.refresh")} options={REFRESH_MINUTES} value={draft.refreshMinutes} label={(m) => (m === 0 ? t("settings.refresh.off") : t("settings.refresh.minutes", { count: m }))} onChange={(refreshMinutes) => change({ refreshMinutes })} />
+                    </SettingRow>
+                    <SettingRow title={t("settings.closedDays")} hint={t("settings.closedDaysHint")}>
+                      <Select
+                        name={t("settings.closedDays")}
+                        options={CLOSED_DAYS}
+                        value={draft.closedDays}
+                        label={(n) => (n === 0 ? t("settings.closedDays.off") : n === 1 ? t("settings.closedDays.day") : t("settings.closedDays.days", { count: n }))}
+                        onChange={(closedDays) => change({ closedDays })}
+                      />
+                    </SettingRow>
                   </div>
-                </Field>
-                <Field label={t("settings.refresh")} hint={t("settings.refreshHint")}>
-                  <Choice options={REFRESH_MINUTES} value={draft.refreshMinutes} label={(m) => (m === 0 ? t("settings.refresh.off") : t("settings.refresh.minutes", { count: m }))} onChange={(refreshMinutes) => change({ refreshMinutes })} />
                 </Field>
                 <Field label={t("usage.title")} hint={t("usage.hint")}>
                   <UsageMeter usage={usage} refreshMinutes={draft.refreshMinutes} />
                 </Field>
-                <Field label={t("settings.closedDays")} hint={t("settings.closedDaysHint")}>
-                  <Choice
-                    options={CLOSED_DAYS}
-                    value={draft.closedDays}
-                    label={(n) => (n === 0 ? t("settings.closedDays.off") : n === 1 ? t("settings.closedDays.day") : t("settings.closedDays.days", { count: n }))}
-                    onChange={(closedDays) => change({ closedDays })}
-                  />
-                </Field>
-                <Field label={t("settings.repoFolder")} hint={t("settings.repoFolderHint")}>
-                  <input
-                    ref={folder}
-                    key={draft.repoFolder}
-                    className="repo-search"
-                    defaultValue={draft.repoFolder}
-                    placeholder={t("settings.repoFolderPlaceholder")}
-                    spellCheck={false}
-                    aria-label={t("settings.repoFolder")}
-                    onBlur={(e) => e.target.value.trim() !== draft.repoFolder && change({ repoFolder: e.target.value.trim() })}
-                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                  />
-                </Field>
-                <Field label={t("settings.logging")} hint={t("settings.loggingHint")}>
-                  <div className="logging-row">
-                    <Choice options={LOG_LEVELS} value={draft.logging} label={(level) => t(`settings.logging.${level}`)} onChange={(logging) => change({ logging })} />
-                    <button className="btn" onClick={() => void revealLog()}>
-                      <FolderOpen size={14} aria-hidden />
-                      {t("settings.logShow")}
-                    </button>
-                  </div>
-                </Field>
-                <Field label={t("settings.reset")} hint={resetCount === null ? t("settings.resetHint") : t(resetCount === 1 ? "settings.resetDoneOne" : "settings.resetDone", { count: resetCount })}>
-                  <div className="reset-row">
-                    {confirmReset ? (
-                      <>
-                        <button className="btn primary" onClick={() => void reset()}>
-                          {t(statusCount === 1 ? "settings.resetConfirmOne" : "settings.resetConfirm", { count: statusCount })}
+                <Field label={t("settings.group.mac")}>
+                  <div className="toggle-card">
+                    <SettingRow title={t("settings.repoFolder")} hint={t("settings.repoFolderHint")}>
+                      <input
+                        ref={folder}
+                        key={draft.repoFolder}
+                        className="repo-search"
+                        defaultValue={draft.repoFolder}
+                        placeholder={t("settings.repoFolderPlaceholder")}
+                        spellCheck={false}
+                        aria-label={t("settings.repoFolder")}
+                        onBlur={(e) => e.target.value.trim() !== draft.repoFolder && change({ repoFolder: e.target.value.trim() })}
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                      />
+                    </SettingRow>
+                    <SettingRow title={t("settings.logging")} hint={t("settings.loggingHint")}>
+                      <div className="reset-row">
+                        <Select name={t("settings.logging")} options={LOG_LEVELS} value={draft.logging} label={(level) => t(`settings.logging.${level}`)} onChange={(logging) => change({ logging })} />
+                        <button className="btn" onClick={() => void revealLog()}>
+                          <FolderOpen size={14} aria-hidden />
+                          {t("settings.logShow")}
                         </button>
-                        <button className="btn" onClick={() => setConfirmReset(false)}>
-                          {t("settings.resetCancel")}
-                        </button>
-                      </>
-                    ) : (
-                      <button className="btn" disabled={statusCount === 0} onClick={() => setConfirmReset(true)}>
-                        {t("settings.resetButton")}
-                      </button>
-                    )}
+                      </div>
+                    </SettingRow>
+                    <SettingRow title={t("settings.reset")} hint={resetCount === null ? t("settings.resetHint") : t(resetCount === 1 ? "settings.resetDoneOne" : "settings.resetDone", { count: resetCount })}>
+                      <div className="reset-row">
+                        {confirmReset ? (
+                          <>
+                            <button className="btn primary" onClick={() => void reset()}>
+                              {t(statusCount === 1 ? "settings.resetConfirmOne" : "settings.resetConfirm", { count: statusCount })}
+                            </button>
+                            <button className="btn" onClick={() => setConfirmReset(false)}>
+                              {t("settings.resetCancel")}
+                            </button>
+                          </>
+                        ) : (
+                          <button className="btn" disabled={statusCount === 0} onClick={() => setConfirmReset(true)}>
+                            {t("settings.resetButton")}
+                          </button>
+                        )}
+                      </div>
+                    </SettingRow>
                   </div>
                 </Field>
               </>
@@ -405,24 +419,22 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
                   options={attributes}
                   onChange={(list) => change(splitAttributes(list))}
                 />
-                <Field label={t("settings.recentComments")} hint={t("settings.recentCommentsHint")}>
-                  <Choice options={RECENT_COMMENTS} value={draft.recentComments} label={(n) => (n === 0 ? t("settings.recentComments.all") : String(n))} onChange={(recentComments) => change({ recentComments })} />
-                </Field>
-                <Field label={t("settings.botComments")} hint={t("settings.botCommentsHint")}>
-                  <Choice options={BOT_COMMENTS} value={draft.botComments} label={(id) => t(`settings.botComments.${id}`)} onChange={(botComments) => change({ botComments })} />
-                </Field>
-                <Field label={t("detail.activities")}>
+                <Field label={t("settings.group.detail")}>
                   <div className="toggle-card">
+                    <SettingRow title={t("settings.descriptionMode")} hint={t("settings.descriptionModeHint")}>
+                      <Select name={t("settings.descriptionMode")} options={DESCRIPTION_MODES} value={draft.descriptionMode} label={(id) => t(`settings.descriptionMode.${id}`)} onChange={(descriptionMode) => change({ descriptionMode })} />
+                    </SettingRow>
                     <Toggle isNew={isNew("newestFirst")} title={t("settings.newestFirst")} hint={t("settings.newestFirstHint")} checked={draft.newestFirst} onChange={(on) => change({ newestFirst: on })} />
-                    <fieldset className="toggle-card-part">
-                      <legend>{t("settings.openAt")}</legend>
-                      <Choice options={draft.newestFirst ? OPEN_AT.filter((o) => o !== "latest") : OPEN_AT} value={draft.newestFirst && draft.openAt === "latest" ? "top" : draft.openAt} label={(id) => t(`settings.openAt.${id}`)} onChange={(openAt) => change({ openAt })} />
-                      <p className="toggle-card-note">{t("settings.openAtHint")}</p>
-                    </fieldset>
+                    <SettingRow title={t("settings.openAt")} hint={t("settings.openAtHint")}>
+                      <Select name={t("settings.openAt")} options={draft.newestFirst ? OPEN_AT.filter((o) => o !== "latest") : OPEN_AT} value={draft.newestFirst && draft.openAt === "latest" ? "top" : draft.openAt} label={(id) => t(`settings.openAt.${id}`)} onChange={(openAt) => change({ openAt })} />
+                    </SettingRow>
+                    <SettingRow title={t("settings.recentComments")} hint={t("settings.recentCommentsHint")}>
+                      <Select name={t("settings.recentComments")} options={RECENT_COMMENTS} value={draft.recentComments} label={(n) => (n === 0 ? t("settings.recentComments.all") : String(n))} onChange={(recentComments) => change({ recentComments })} />
+                    </SettingRow>
+                    <SettingRow title={t("settings.botComments")} hint={t("settings.botCommentsHint")}>
+                      <Select name={t("settings.botComments")} options={BOT_COMMENTS} value={draft.botComments} label={(id) => t(`settings.botComments.${id}`)} onChange={(botComments) => change({ botComments })} />
+                    </SettingRow>
                   </div>
-                </Field>
-                <Field label={t("settings.descriptionMode")} hint={t("settings.descriptionModeHint")}>
-                  <Choice options={DESCRIPTION_MODES} value={draft.descriptionMode} label={(id) => t(`settings.descriptionMode.${id}`)} onChange={(descriptionMode) => change({ descriptionMode })} />
                 </Field>
               </>
             )}
@@ -437,8 +449,12 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
 
             {section === "rules" && (
               <>
-                <Field label={t("settings.reopen")} hint={t(`settings.reopen.${reopenOn}Hint`)}>
-                  <Choice options={REOPEN} value={reopenOn} label={(id) => t(`settings.reopen.${id}`)} onChange={(next) => change({ reopenOn: next })} />
+                <Field>
+                  <div className="toggle-card">
+                    <SettingRow title={t("settings.reopen")} hint={t(`settings.reopen.${reopenOn}Hint`)}>
+                      <Select name={t("settings.reopen")} options={REOPEN} value={reopenOn} label={(id) => t(`settings.reopen.${id}`)} onChange={(next) => change({ reopenOn: next })} />
+                    </SettingRow>
+                  </div>
                 </Field>
                 <Field label={t("settings.group.reviewed")}>
                   <div className="toggle-card">
@@ -600,9 +616,4 @@ function Toggle({ title, hint, checked, onChange, compact = false, isNew = false
       <input type="checkbox" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
-}
-
-/** The quiet mark of a setting that came with a recent release (see `NEW_SETTINGS`). */
-function NewChip() {
-  return <span className="new-chip">{t("settings.new")}</span>;
 }

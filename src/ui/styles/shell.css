@@ -555,10 +555,10 @@
   gap: 6px;
 }
 
+/* A field's label heads the card or control below it. */
 .field > span {
-  color: var(--text-muted);
-  font-size: var(--fs-s);
-  font-weight: 500;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .field small,
@@ -653,14 +653,6 @@
 .reset-row {
   display: flex;
   gap: 8px;
-}
-
-/* The log's level and the way to it in one row. */
-.logging-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
 }
 
 /* Controls of one kind stand equally tall in every dialog. */
@@ -989,6 +981,38 @@
   gap: 2px;
 }
 
+.toggle-row .repo-search {
+  width: var(--header-select-w);
+}
+
+/* A dropdown in a settings row: filled and quiet like the time beside it, the choice and a chevron. */
+.select-btn {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: var(--header-select-w);
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--control-fill);
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--dur-fade) var(--ease);
+}
+
+.select-btn:hover,
+.select-btn[aria-expanded="true"] {
+  background: var(--control-hover);
+}
+
+.select-btn svg {
+  color: var(--text-muted);
+}
+
 /* One bordered card for a main switch and the parts that refine it, divided by lines. */
 .toggle-card {
   border: 1px solid var(--border);
@@ -1030,11 +1054,6 @@
 .toggle-row.compact {
   min-height: 0;
   padding-block: 6px;
-}
-
-/* Inactive controls are exempt from contrast; muted text still meets 4.5:1. */
-.toggle-card-part > .segmented {
-  margin: 4px 12px 0;
 }
 
 .toggle-card-part:disabled .toggle-row {
