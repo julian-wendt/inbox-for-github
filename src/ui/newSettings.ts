@@ -10,6 +10,7 @@ export type SettingsSection = "general" | "notify" | "calendar" | "orgs" | "repo
  */
 export const NEW_SETTINGS: { key: keyof Settings; section: SettingsSection }[] = [
   { key: "tabToButtons", section: "look" },
+  { key: "newestFirst", section: "look" },
 ];
 
 /**

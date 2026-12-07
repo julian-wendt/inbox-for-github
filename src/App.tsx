@@ -1438,6 +1438,7 @@ export default function App() {
             botComments={inbox.settings.botComments}
             openAt={inbox.settings.openAt}
             descriptionMode={inbox.settings.descriptionMode}
+            newestFirst={inbox.settings.newestFirst}
             onReplied={replied}
             onStatus={(s) => current && applyStatus(current, s)}
             done={current ? doneIn(current) : "on"}
@@ -1475,6 +1476,7 @@ export default function App() {
                 botComments={inbox.settings.botComments}
                 openAt={inbox.settings.openAt}
                 descriptionMode={inbox.settings.descriptionMode}
+                newestFirst={inbox.settings.newestFirst}
                 onReplied={replied}
                 onStatus={(s) => current && applyStatus(current, s)}
                 done={current ? doneIn(current) : "on"}

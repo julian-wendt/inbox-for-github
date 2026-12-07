@@ -409,6 +409,11 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
               <Field label={t("settings.descriptionMode")} hint={t("settings.descriptionModeHint")}>
                 <Choice options={DESCRIPTION_MODES} value={draft.descriptionMode} label={(id) => t(`settings.descriptionMode.${id}`)} onChange={(descriptionMode) => change({ descriptionMode })} />
               </Field>
+              <Field label={t("detail.activities")}>
+                <div className="toggle-card">
+                  <Toggle isNew={isNew("newestFirst")} title={t("settings.newestFirst")} hint={t("settings.newestFirstHint")} checked={draft.newestFirst} onChange={(on) => change({ newestFirst: on })} />
+                </div>
+              </Field>
             </>
           )}
 

@@ -840,6 +840,8 @@ export const en = {
   "settings.themeHint": "System follows the light or dark appearance of macOS.",
   "settings.notifyOnHint": "A reason switched off only stops its notification; the item still lands in your inbox.",
   "settings.group.lists": "Lists",
+  "settings.newestFirst": "Newest activity first",
+  "settings.newestFirstHint": "The activities of an item run from the newest at the top to the oldest at the bottom, with the opening last. Off, they read from top to bottom in the order they happened.",
   "settings.new": "New",
   "settings.group.reviewed": "Pull requests you reviewed",
   "settings.boardsField": "Show status and sprint from these boards",

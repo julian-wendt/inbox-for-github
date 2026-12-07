@@ -60,6 +60,8 @@ interface Props {
   openAt: OpenAt;
   /** How the description card shows its text. */
   descriptionMode: DescriptionMode;
+  /** Activities run newest first, the opening at the bottom. */
+  newestFirst?: boolean;
   /** Called with the item's id after a reply or state change was posted, to reload it. */
   onReplied: (id: string, change?: StateWrite) => void;
   onStatus: (status: Status) => void;
@@ -107,7 +109,7 @@ function withReturn(events: LogEvent[], history: StatusChange[], back: LogEvent 
   return back && !events.some((e) => e.kind === "back" && e.at > decided) ? [...events, back] : events;
 }
 
-function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, events, failures, seenAt: lastSeen, attributes, statusMap, note, onNote, recentComments, botComments, openAt, descriptionMode, onReplied, onStatus, done = "on", onCopy, onReload, onOrca, orcaHint, onAssignMe, onPlan, onSnooze, onRemoveFollowUp, reloading, onClose, onReact }: Props & { entry: Classified }) {
+function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, events, failures, seenAt: lastSeen, attributes, statusMap, note, onNote, recentComments, botComments, openAt, descriptionMode, newestFirst = false, onReplied, onStatus, done = "on", onCopy, onReload, onOrca, orcaHint, onAssignMe, onPlan, onSnooze, onRemoveFollowUp, reloading, onClose, onReact }: Props & { entry: Classified }) {
   const { item, status } = entry;
   const [opening, ...allPosts] = posts(item);
   // Inline comments stand behind their review's line, unless one mentions the viewer.
@@ -149,7 +151,7 @@ function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, event
   // Once per item: DetailBody is keyed by the item id, so a refresh does not scroll again.
   useEffect(() => {
     if (openAt === "relevant") (trigger.current ?? sinceRef.current ?? descriptionRef.current)?.scrollIntoView({ block: "center" });
-    if (openAt === "latest") timelineEnd.current?.scrollIntoView({ block: "end" });
+    if (openAt === "latest") timelineEnd.current?.scrollIntoView({ block: newestFirst ? "start" : "end" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only when the item opens, not when the setting changes
 
   // A plan is the item's "when" while it is open, so Plan, not Open, shows as chosen.
@@ -163,6 +165,17 @@ function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, event
     { label: t("action.refreshItem"), icon: <RefreshCw size={14} />, keys: "⌃R", disabled: reloading, onSelect: onReload },
     ...(assignable ? [{ label: t("assign.action"), icon: <UserPlus size={14} />, keys: "⌃A", divided: true, onSelect: onAssignMe }] : []),
   ];
+  const opened = <OpenedRow key="opened" item={item} me={me} />;
+  const more = hidden > 0 && (
+    <li key="more" className="timeline-more">
+      <button className="btn ghost" onClick={() => setShowAll(true)}>
+        {t(hidden === 1 ? "detail.olderCommentsOne" : "detail.olderComments", { count: hidden })}
+      </button>
+    </li>
+  );
+  const rows = timeline.flatMap((row, i) =>
+    i === dividerAt ? [<li key="since" className="since-divider" ref={sinceRef}>{t("detail.sinceLastHere")}</li>, row.node] : [row.node],
+  );
   return (
     <section className="detail">
       <header className="pane-header" data-tauri-drag-region>
@@ -260,17 +273,8 @@ function DetailBody({ entry, me, reopenOn, datedOf, hiddenBoards, history, event
 
           <h3 className="section-title">{t("detail.activities")}</h3>
           <ol className="timeline" ref={timelineEnd}>
-            <OpenedRow item={item} me={me} />
-            {hidden > 0 && (
-              <li className="timeline-more">
-                <button className="btn ghost" onClick={() => setShowAll(true)}>
-                  {t(hidden === 1 ? "detail.olderCommentsOne" : "detail.olderComments", { count: hidden })}
-                </button>
-              </li>
-            )}
-            {timeline.flatMap((row, i) =>
-              i === dividerAt ? [<li key="since" className="since-divider" ref={sinceRef}>{t("detail.sinceLastHere")}</li>, row.node] : [row.node],
-            )}
+            {newestFirst ? [...rows].reverse() : [opened, more]}
+            {newestFirst ? [more, opened] : rows}
           </ol>
 
           <Reply item={item} me={me} onSent={(change) => onReplied(item.id, change)} />
