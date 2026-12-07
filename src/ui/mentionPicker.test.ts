@@ -40,8 +40,8 @@ describe("mentionQuery", () => {
     expect(mentionQuery("@octo-org/des", 13)).toEqual({ start: 0, query: "octo-org/des" });
   });
 
-  it("needs a character after @, and no word right before it", () => {
-    expect(mentionQuery("thanks @", 8)).toBeNull();
+  it("opens on a bare @, but not after a word", () => {
+    expect(mentionQuery("thanks @", 8)).toEqual({ start: 7, query: "" });
     expect(mentionQuery("mail@ma", 7)).toBeNull();
     expect(mentionQuery("@ma done", 8)).toBeNull();
   });
@@ -53,6 +53,7 @@ describe("matchCandidates", () => {
   it("matches the start of a login or a team's slug, ignoring case", () => {
     expect(matchCandidates(all, "MA").map((c) => c.handle)).toEqual(["marta", "mateo"]);
     expect(matchCandidates(all, "des").map((c) => c.handle)).toEqual(["octo-org/design"]);
+    expect(matchCandidates(all, "")).toHaveLength(5);
     expect(matchCandidates(all, "octo-org/p").map((c) => c.handle)).toEqual(["octo-org/platform"]);
   });
 });

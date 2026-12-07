@@ -58,7 +58,7 @@ const watchers = new Set<() => void>();
 /**
  * Composer for a plain comment on the item, modeled on GitHub's comment box: Write and Preview
  * tabs, a Markdown toolbar (also ⌘B, ⌘I, ⌘E, ⌘K while typing), and a green Comment button.
- * Typing `@` and a character opens a list of the item's people and teams (see `MentionList`):
+ * Typing `@` (or the toolbar's @ button) opens a list of the item's people and teams (see `MentionList`):
  * ↑/↓ choose, Enter or Tab inserts, Escape closes only the list.
  * Sends with the button or ⌘↵; Escape leaves the field. On success the draft is cleared and
  * `onSent` runs, typically reloading the item so it moves to where the answer puts it; on failure
@@ -145,6 +145,7 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
     if (!el) return;
     const result = applyFormat(text, el.selectionStart, el.selectionEnd, f);
     selection.current = [result.start, result.end];
+    setCaret(result.end);
     edit(result.text);
   };
 
