@@ -1009,6 +1009,10 @@
 }
 
 /* Inactive controls are exempt from contrast; muted text still meets 4.5:1. */
+.toggle-card-part > .segmented {
+  margin: 4px 12px 0;
+}
+
 .toggle-card-part:disabled .toggle-row {
   color: var(--text-muted);
 }
