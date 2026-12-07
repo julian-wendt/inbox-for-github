@@ -24,7 +24,7 @@ const OPERATIONS: Operation[] = [
     name: "viewer",
     matches: /\bviewer\s*\{\s*login/,
     answer: (w) => ({
-      data: { viewer: { login: w.viewer, name: w.viewerName, avatarUrl: avatarUrl(w.viewer), organizations: { nodes: w.orgs.filter((login) => login !== w.viewer).map((login) => ({ login, name: login, avatarUrl: avatarUrl(login) })) } } },
+      data: { viewer: { login: w.viewer, name: w.viewerName, avatarUrl: avatarUrl(w.viewer), organizations: { nodes: w.orgs.filter((login) => login !== w.viewer && (!w.scopes || w.scopes.includes("read:org"))).map((login) => ({ login, name: login, avatarUrl: avatarUrl(login) })) } } },
       cost: 1,
     }),
   },

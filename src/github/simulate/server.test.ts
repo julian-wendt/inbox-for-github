@@ -262,6 +262,12 @@ describe("the account around the items", () => {
     expect(missingScopes(await tokenScopes("t"))).toEqual(["project"]);
   });
 
+  it("lists no organizations when the token lacks read:org", async () => {
+    world.scopes = ["repo", "project"];
+
+    expect((await fetchViewer("t")).orgs).toEqual([]);
+  });
+
   it("answers without boards when the token lacks the project scope", async () => {
     world.scopes = ["repo", "read:org"];
     const issue = world.issue({ assignees: ["octocat"] });

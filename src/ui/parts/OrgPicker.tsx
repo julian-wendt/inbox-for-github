@@ -10,13 +10,14 @@ import { modifiersOf } from "../platform";
  * organization added by its login (e.g. one the viewer contributes to without membership).
  *
  * @param memberOrgs  The viewer's organizations; empty while they load.
+ * @param hidden      Whether the token cannot list them (no `read:org`), so membership is unknown.
  * @param selected    Logins currently picked.
  * @param onChange    Called with the new list of picked logins.
  *
  * @example
  *   <OrgPicker memberOrgs={inbox.memberOrgs} selected={orgs} onChange={setOrgs} />
  */
-export function OrgPicker({ memberOrgs, selected, onChange }: { memberOrgs: Org[]; selected: string[]; onChange: (orgs: string[]) => void }) {
+export function OrgPicker({ memberOrgs, hidden = false, selected, onChange }: { memberOrgs: Org[]; hidden?: boolean; selected: string[]; onChange: (orgs: string[]) => void }) {
   const [extra, setExtra] = useState("");
   const isPicked = (login: string) => selected.some((s) => sameLogin(s, login));
   const toggle = (login: string, on: boolean) => onChange(on ? [...selected, login] : selected.filter((s) => !sameLogin(s, login)));
@@ -29,7 +30,7 @@ export function OrgPicker({ memberOrgs, selected, onChange }: { memberOrgs: Org[
 
   return (
     <div className="field">
-      {memberOrgs.length === 0 && <small>{t("orgs.loading")}</small>}
+      {hidden ? <small>{t("orgs.noAccess")}</small> : memberOrgs.length === 0 && <small>{t("orgs.loading")}</small>}
       {memberOrgs.map((org) => (
         <div key={org.login}>
           <label className="toggle-row">
@@ -48,7 +49,7 @@ export function OrgPicker({ memberOrgs, selected, onChange }: { memberOrgs: Org[
             <span className="org-avatar placeholder">{login.slice(0, 1).toUpperCase()}</span>
             <span>
               <strong>{login}</strong>
-              <small>{t("orgs.notMember")}</small>
+              {!hidden && <small>{t("orgs.notMember")}</small>}
             </span>
             <input type="checkbox" className="switch" checked onChange={() => toggle(login, false)} />
           </label>

@@ -105,6 +105,7 @@ describe("the address", () => {
     expect(settingsFromAddress("?lang=de&theme=light")).toEqual({ language: "de", theme: "light" });
     expect(settingsFromAddress("?lang=fr&theme=pink&x=1")).toEqual({});
     expect(settingsFromAddress("")).toEqual({});
+    expect(settingsFromAddress("?first")).toEqual({ orgs: [] });
   });
 });
 

@@ -268,7 +268,7 @@
   color: var(--yellow);
 }
 
-.scope-notice.warn .btn {
+.scope-notice .btn {
   justify-content: center;
 }
 
@@ -296,6 +296,16 @@
 .scope-command code {
   overflow-wrap: anywhere;
   font-size: var(--fs-xs);
+}
+
+.scope-code {
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  background: var(--track);
+  color: var(--text);
+  font-size: var(--fs-l);
+  font-weight: 600;
+  text-align: center;
 }
 
 .sidebar-foot {

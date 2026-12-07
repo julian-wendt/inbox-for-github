@@ -2,7 +2,7 @@ import { Bell, BellOff, Building2, CalendarDays, CircleUserRound, FolderGit2, Fo
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Budget } from "../../github/client";
+import type { Budget, Scope } from "../../github/client";
 import { revealLog, type LogLevel } from "../../log";
 import type { Org, Reopen } from "../../model";
 import type { MovesUp } from "../assignments";
@@ -28,6 +28,7 @@ import { avatarUrl } from "../../demo/avatar";
 import { isDemo } from "../../demo/flag";
 import { OrbShuffle } from "./OrbShuffle";
 import { OrgPicker } from "./OrgPicker";
+import { ScopeNotice } from "./ScopeNotice";
 import { OrgSelect } from "./OrgSelect";
 import { RepoFilterEditor } from "./RepoFilterEditor";
 import { UsageMeter } from "./UsageMeter";
@@ -82,6 +83,10 @@ interface Props {
   onClose: () => void;
   /** The viewer's organizations, to pick from. */
   memberOrgs: Org[];
+  /** Required token scopes the token lacks; shown above the organizations with the way to add them. */
+  missingScopes: Scope[];
+  /** Called after the missing scopes were added. */
+  onScopesAdded: () => void;
   /** Every attribute the Assigned to me table can show for the loaded items. */
   attributes: AttributeOption[];
   /** GitHub API usage, shown under General. */
@@ -100,7 +105,7 @@ interface Props {
   onSeen: (keys: readonly string[]) => void;
 }
 
-export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs, me, usage, boards, attributes, statusCount, onResetStatuses, seenSettings, onSeen }: Props) {
+export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs, missingScopes, onScopesAdded, me, usage, boards, attributes, statusCount, onResetStatuses, seenSettings, onSeen }: Props) {
   const [active, setActive] = useState<Section>("general");
   // Chips stay for the whole visit, so a section opened now still shows what was new in it.
   const [fresh] = useState(() => new Set<string>(unseenSettings(seenSettings)));
@@ -115,7 +120,8 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
   useGutter(() => body.current);
   const [draft, setDraft] = useState<Settings>(settings);
   const { orgs, theme, reopenOn, hiddenBoards, repoFilters, directOnly } = draft;
-  const owners: Org[] = me && memberOrgs.length > 0 ? [{ login: me, name: t("orgs.personal"), avatarUrl: isDemo() ? avatarUrl(me) : `https://github.com/${me}.png` }, ...memberOrgs] : memberOrgs;
+  const orgsHidden = missingScopes.includes("read:org");
+  const owners: Org[] = me && (memberOrgs.length > 0 || orgsHidden) ? [{ login: me, name: t("orgs.personal"), avatarUrl: isDemo() ? avatarUrl(me) : `https://github.com/${me}.png` }, ...memberOrgs] : memberOrgs;
   const [chosenOrg, setRepoOrg] = useState<string | null>(null);
   const repoOrg = chosenOrg && orgs.includes(chosenOrg) ? chosenOrg : (orgs[0] ?? "");
 
@@ -219,7 +225,8 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
           )}
           {!welcome && section !== "untracked" && <p className="dialog-intro">{t(`settings.intro.${section}`)}</p>}
 
-          {section === "orgs" && <OrgPicker memberOrgs={owners} selected={orgs} onChange={(next) => change({ orgs: next })} />}
+          {section === "orgs" && <ScopeNotice missing={missingScopes} onAdded={onScopesAdded} />}
+          {section === "orgs" && <OrgPicker memberOrgs={owners} hidden={orgsHidden} selected={orgs} onChange={(next) => change({ orgs: next })} />}
           {section === "orgs" && !welcome && orgs.length === 0 && (
             <small className="settings-warning">{t("settings.noOrgWarning")}</small>
           )}

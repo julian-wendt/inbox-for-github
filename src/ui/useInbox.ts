@@ -35,6 +35,8 @@ export interface Inbox {
   pausedUntil: Date | null;
   /** Required token scopes the current token lacks; empty when complete or unknown. */
   missingScopes: Scope[];
+  /** Reads the token's scopes and the viewer's organizations again, e.g. after scopes were added. */
+  checkToken: () => Promise<void>;
   /** Organizations the viewer belongs to, for the settings; empty until the first fetch. */
   memberOrgs: Org[];
   fetchedAt: Date | null;
@@ -336,6 +338,42 @@ export function useInbox(): Inbox {
     })().catch((e) => setError(String(e)));
   }, []);
 
+  const checkScopes = useCallback(
+    (token: string) =>
+      tokenScopes(token).then(
+        (scopes) => {
+          const absent = missingScopes(scopes);
+          lacking.current = scopes === null ? null : absent;
+          log.debug("token scopes", { known: scopes !== null, missing: absent.join(",") || "none" });
+          setMissing(absent);
+        },
+        () => undefined,
+      ),
+    [],
+  );
+
+  const readToken = useCallback(
+    async (token: string) => {
+      try {
+        await checkScopes(token);
+        const viewer = await fetchViewer(token);
+        setMe(viewer.login);
+        setMyName(viewer.name);
+        setMemberOrgs(viewer.orgs);
+      } catch (e) {
+        log.debug("token check failed", { error: String(e) });
+      }
+    },
+    [checkScopes],
+  );
+  const checkToken = useCallback(() => ghToken().then(readToken), [readToken]);
+
+  // Before any organization is picked `refresh` does not run, so the picker learns here what the token can see.
+  const unpicked = store !== null && settings.orgs.length === 0;
+  useEffect(() => {
+    if (unpicked) void ghToken().then(readToken);
+  }, [unpicked, readToken]);
+
   const refresh = useCallback(async (full = false): Promise<boolean> => {
     if (!store || settings.orgs.length === 0) return false;
     running.current?.abort();
@@ -348,15 +386,7 @@ export function useInbox(): Inbox {
     const startedAt = Date.now();
     try {
       const token = await ghToken();
-      void tokenScopes(token).then(
-        (scopes) => {
-          const absent = missingScopes(scopes);
-          lacking.current = scopes === null ? null : absent;
-          log.debug("token scopes", { known: scopes !== null, missing: absent.join(",") || "none" });
-          setMissing(absent);
-        },
-        () => undefined,
-      );
+      void checkScopes(token);
       const viewer = await fetchViewer(token, signal);
       const want = wanted.current;
       const key = JSON.stringify([settings.orgs, viewer.login]);
@@ -430,7 +460,7 @@ export function useInbox(): Inbox {
         setLoading(false);
       }
     }
-  }, [store, settings.orgs, noteBudget, pause, carryOver]);
+  }, [store, settings.orgs, noteBudget, pause, carryOver, checkScopes]);
 
   const latestMarks = useRef(unreadMarks);
   useEffect(() => {
@@ -826,6 +856,7 @@ export function useInbox(): Inbox {
     myName,
     myAvatar,
     missingScopes: missing,
+    checkToken,
     pausedUntil: paused,
     usage,
     memberOrgs,

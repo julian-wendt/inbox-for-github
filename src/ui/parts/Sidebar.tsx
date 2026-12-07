@@ -32,6 +32,8 @@ interface Props {
   myName: string | null;
   myAvatar: string | null;
   missingScopes: Scope[];
+  /** Called after the missing scopes were added. */
+  onScopesAdded: () => void;
   calendarAccess: CalendarAccess;
   loading: boolean;
   fetchedAt: Date | null;
@@ -145,7 +147,7 @@ export function Sidebar(props: Props) {
         </>
       )}
 
-      <ScopeNotice missing={props.missingScopes} />
+      <ScopeNotice missing={props.missingScopes} onAdded={props.onScopesAdded} />
       <CalendarNotice access={props.calendarAccess} />
       <footer className="sidebar-foot">
         {me && <Avatar login={me} src={myAvatar ?? undefined} size={20} />}
