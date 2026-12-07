@@ -222,6 +222,7 @@ export function Reply({ item, me, onSent }: { item: Item; me: string; onSent: (c
                 edit(e.target.value);
                 setCaret(e.target.selectionStart);
                 setActive(0);
+                if (!mentionQuery(e.target.value, e.target.selectionStart)) setDismissed(null);
               }}
               onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
               onBlur={() => setDismissed(typed?.start ?? null)}
