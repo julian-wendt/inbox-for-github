@@ -985,7 +985,7 @@
   width: var(--header-select-w);
 }
 
-/* A dropdown in a settings row: filled and quiet like the time beside it, the choice and a chevron. */
+/* A dropdown in a settings row: a line on the card's own ground, the choice and a chevron. */
 .select-btn {
   display: inline-flex;
   flex: none;
@@ -995,18 +995,18 @@
   min-width: var(--header-select-w);
   height: var(--control-h);
   padding: 0 10px;
-  border: 0;
+  border: 1px solid var(--border);
   border-radius: var(--radius-m);
-  background: var(--control-fill);
+  background: transparent;
   color: var(--text);
   font-weight: 500;
   white-space: nowrap;
-  transition: background var(--dur-fade) var(--ease);
+  transition: border-color var(--dur-fade) var(--ease);
 }
 
 .select-btn:hover,
 .select-btn[aria-expanded="true"] {
-  background: var(--control-hover);
+  border-color: var(--border-strong);
 }
 
 .select-btn svg {
