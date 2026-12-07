@@ -12,6 +12,7 @@ import { MOVE } from "../motion";
 import { modifiersOf } from "../platform";
 import { useDeviceFlow } from "../useDeviceFlow";
 import { welcomeStep, type WelcomeStep } from "../welcome";
+import { useWelcomeWindow } from "../useWelcomeWindow";
 import { CopyCommand } from "./CopyCommand";
 import { OrgPicker } from "./OrgPicker";
 import { Choice, Toggle } from "./SettingsDialog";
@@ -51,6 +52,7 @@ export function Welcome(props: {
   const [prefsDone, setPrefsDone] = useState(false);
   const [orgs, setOrgs] = useState<string[]>([]);
   const flow = useDeviceFlow(onTokenChanged);
+  useWelcomeWindow();
   const step: Step = entered ? welcomeStep(gh, missing, skipped, prefsDone) : "hello";
   const kind = step === "signin" ? (gh === "missing" ? "missing" : gh === "signed-out" ? "signin" : "checking") : step;
   const scopes = step === "scopes";
@@ -129,12 +131,12 @@ export function Welcome(props: {
                 <Toggle title={t("settings.notifications")} hint={t("welcome.prefs.notificationsHint")} checked={settings.notifications} onChange={(notifications) => onSave({ notifications })} />
               </div>
             )}
-            {kind === "orgs" && <OrgPicker memberOrgs={owners} hidden={missing.includes("read:org")} selected={orgs} onChange={setOrgs} />}
+            {kind === "orgs" && <OrgPicker memberOrgs={owners} hidden={missing.includes("read:org")} selected={orgs} onChange={setOrgs} custom={false} />}
           </motion.div>
         </AnimatePresence>
-        <div className={`dialog-actions${step === "hello" ? " hello" : ""}`}>
+        <div className="dialog-actions">
           {step !== "hello" && (
-            <button className="btn welcome-back" onClick={back}>
+            <button className="btn" onClick={back}>
               {t("welcome.back")}
             </button>
           )}

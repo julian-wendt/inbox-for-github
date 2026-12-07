@@ -634,3 +634,5 @@ Test-PR, z. B. im Repo `inbox-for-github`.
       Terminal und zurück ins Fenster geht die Seite von selbst weiter.
 - [ ] Ohne `gh` (`?first&gh=missing`): `brew install gh` und „Erneut prüfen“.
 - [ ] „Zur Inbox“ ist aus, bis eine Organisation gewählt ist, und schließt die Seite.
+- [ ] Während der ersten Schritte ist das Fenster fest 720 × 640 und mittig; danach hat es seine
+      alte Größe zurück und lässt sich wieder ziehen.
