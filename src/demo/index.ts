@@ -39,7 +39,7 @@ export function grantScopes(scopes: string[]): void {
 /**
  * Starts the demo: builds the fictional world, routes the app's GitHub requests to it, and
  * returns an in-memory storage seeded for it; `?scopes=repo,project` in the address plays a token
- * that lacks the others. Posting, closing, reopening and assigning change
+ * that lacks the others, `?memberless` a viewer in no organization. Posting, closing, reopening and assigning change
  * the world in memory only; nothing reaches GitHub or the real database, and a restart starts
  * over. Loaded on demand, so a normal start carries none of it.
  *
@@ -56,6 +56,7 @@ export function openDemoStorage(search = ""): Promise<Persistence> {
   gh = state === "missing" || state === "signed-out" ? state : "ready";
   const scopes = new URLSearchParams(search).get("scopes");
   if (scopes !== null) world.scopes = scopes.split(",").filter(Boolean);
+  world.memberless = new URLSearchParams(search).has("memberless");
   // A handle for scripts that change what happens "on GitHub" while the demo runs (scripts/demo-driver.mjs).
   Object.assign(globalThis, { __demo: { world, refs } });
   const seed = demoSeed(refs);

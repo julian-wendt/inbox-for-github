@@ -85,6 +85,8 @@ export class GitHubSimulator {
   parentTeams: Record<string, string> = {};
   /** Classic scopes in `X-OAuth-Scopes`; null sends no header, like a fine-grained token. */
   scopes: string[] | null = ["repo", "read:org", "project"];
+  /** True when the viewer's organization memberships come back empty, as for a viewer in none. */
+  memberless = false;
   /** Fail every request at the network, like a Mac without Wi-Fi. */
   offline = false;
   /** Fail the next request of an operation with GitHub's message, e.g. `fail("addComment", "Conversation is locked")`. */

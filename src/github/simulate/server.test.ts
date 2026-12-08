@@ -268,6 +268,12 @@ describe("the account around the items", () => {
     expect((await fetchViewer("t")).orgs).toEqual([]);
   });
 
+  it("lists no organizations for a viewer in none", async () => {
+    world.memberless = true;
+
+    expect((await fetchViewer("t")).orgs).toEqual([]);
+  });
+
   it("answers without boards when the token lacks the project scope", async () => {
     world.scopes = ["repo", "read:org"];
     const issue = world.issue({ assignees: ["octocat"] });
