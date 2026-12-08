@@ -409,17 +409,7 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
                   <div className="theme-tiles" role="radiogroup" aria-label={t("settings.theme")}>
                     {THEMES.map((id) => (
                       <button key={id} role="radio" aria-checked={theme === id} className={`theme-tile${theme === id ? " on" : ""}`} onClick={() => change({ theme: id })}>
-                        <span className={`theme-art ${id}`} aria-hidden>
-                          <span className="theme-art-list">
-                            <i />
-                            <i />
-                            <i />
-                          </span>
-                          <span className="theme-art-detail">
-                            <i />
-                            <i />
-                          </span>
-                        </span>
+                        <ThemeArt theme={id} />
                         {t(`settings.theme.${id}`)}
                       </button>
                     ))}
@@ -589,6 +579,33 @@ function Field({ label, hint, isNew = false, children }: { label?: string; hint?
       {children}
       {hint && <small>{hint}</small>}
     </div>
+  );
+}
+
+/** A small window in the light or dark look for the theme's tiles; Auto shows the light half and the dark half. */
+function ThemeArt({ theme }: { theme: Theme }) {
+  const half = (look: "light" | "dark") => (
+    <span className={`theme-preview ${look}`}>
+      <i className="theme-row" />
+      <i className="theme-row" />
+      <i className="theme-row" />
+      <i className="theme-text" />
+      <i className="theme-text" />
+      <i className="theme-note" />
+      <i className="theme-field" />
+    </span>
+  );
+  return (
+    <span className={`theme-art ${theme}`} aria-hidden>
+      {theme === "system" ? (
+        <>
+          {half("light")}
+          {half("dark")}
+        </>
+      ) : (
+        half(theme)
+      )}
+    </span>
   );
 }
 

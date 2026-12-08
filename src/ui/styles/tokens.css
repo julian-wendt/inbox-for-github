@@ -125,12 +125,6 @@
   /* Raised card areas such as post headers, as on GitHub. */
   --surface: #eff0f3;
   /* The theme tiles draw each look as it is, whichever one is on. */
-  --look-light-bg: #f3f4f6;
-  --look-light-panel: #f9fafb;
-  --look-light-line: #e2e4e8;
-  --look-dark-bg: #151619;
-  --look-dark-panel: #191a1d;
-  --look-dark-line: #28292d;
 
   color-scheme: light;
 }
@@ -218,4 +212,19 @@
 
 :root[data-env="dev"][data-theme="dark"] {
   --sidebar: color-mix(in srgb, var(--orange) var(--tint-faint), rgb(25 26 29 / 0.8));
+}
+
+/* The theme tiles show each look as it is, whatever the window shows. */
+.theme-preview.light {
+  --look-ground: #ffffff;
+  --look-list: #f4f4f5;
+  --look-card: #ffffff;
+  --look-line: #e4e4e7;
+}
+
+.theme-preview.dark {
+  --look-ground: #1b1b1e;
+  --look-list: #141416;
+  --look-card: #2a2a2d;
+  --look-line: #3a3a3e;
 }
