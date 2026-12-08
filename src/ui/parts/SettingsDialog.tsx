@@ -186,7 +186,6 @@ export function SettingsDialog({ settings, welcome, onSave, onClose, memberOrgs,
         role="dialog"
         aria-label={t("settings.title")}
         {...(welcome ? DIALOG_MOTION : PAGE_MOTION)}
-        onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "Enter" && modifiersOf(e).mod && welcome) start();
         }}
