@@ -1396,32 +1396,35 @@
   box-shadow: var(--shadow-raised);
 }
 
+/* The attributes as one numbered list inside their card, rows divided by lines. */
 .attribute-list {
-  display: grid;
-  gap: 4px;
-  margin: 0;
+  margin: 0 12px 12px;
   padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
   list-style: none;
 }
 
 .attribute-row {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
-  padding: 8px 12px 8px 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-m);
-  background: var(--panel);
+  padding: 6px 12px;
+}
+
+.attribute-row + .attribute-row {
+  border-top: 1px solid var(--border);
 }
 
 .attribute-row.droppable:hover {
-  border-color: var(--blue);
+  background: var(--hover);
 }
 
-.attribute-grip {
-  flex: none;
-  color: var(--text-faint);
-  cursor: grab;
+.attribute-number {
+  width: 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
 }
 
 .attribute-name {
@@ -1435,22 +1438,15 @@
   color: var(--text-faint);
 }
 
-/* Column heads above the two switches of each attribute row, aligned with them past the row's padding and border. */
-.attribute-head {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding-right: calc(12px + 1px);
-}
-
-.attribute-head small {
-  width: 36px;
+.attribute-grip {
+  flex: none;
+  margin-right: 4px;
   color: var(--text-faint);
-  text-align: center;
+  cursor: grab;
 }
 
-.attribute-head small:first-of-type {
-  margin-left: auto;
+.attribute-row .switch {
+  margin-left: 8px;
 }
 
 .orb-list {

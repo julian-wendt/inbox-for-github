@@ -122,7 +122,7 @@ selectors their values in order.
 | Card in Settings `.toggle-row` | `--row-h` min | `10px 12px` | 12 | `m`, hint `s` | `--text`, hint `--text-faint` | `--border` | `m` |
 | Card group `.toggle-card`, `.delivery-card` | — | — | — | | | `--border`, `--border` lines between its rows | `m` |
 | Status map `.status-map` | — | `10px 12px` | 2 | `m`, title 500 | `--text` | `--border` | `m` |
-| Attribute row `.attribute-row` | — | `8px 12px 8px 6px` | 12 | `m` | `--text` | `--panel`, `--border` | `m` |
+| Attribute row `.attribute-row` (numbered, in one bordered list inside its card, `12px` from the card's edges) | — | `6px 12px` | 8 | `m` | `--text`; number `s` `--text-muted` | none, `--border` lines between rows; drop target `--hover` | list `m` |
 | Sidebar notice `.scope-notice` | — | `10px 12px` | 6 | `s`, title 600 | `--text-muted` | `--surface`, `--border-strong` | `m` |
 | Post, description `.post`, `.description` | — | — | — | `m`, name 600 | `--text` | `--panel` / `--surface`, `--border-strong` | `m` |
 | Their head `.post-head`, `.description-head` | 40 min / 40 | `6px 16px` / `0 16px` | 8 | | | | |
