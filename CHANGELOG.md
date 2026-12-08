@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.0](https://github.com/julian-wendt/inbox-for-github/compare/v0.8.1...v0.9.0) (2026-12-08)
+
+
+### Features
+
+* add a setting to list activities newest first ([#193](https://github.com/julian-wendt/inbox-for-github/issues/193)) ([cb1efae](https://github.com/julian-wendt/inbox-for-github/commit/cb1efaedb70818cc334650566b526c13afb2f7c4))
+* guide the first start through sign-in, scopes and orgs ([#199](https://github.com/julian-wendt/inbox-for-github/issues/199)) ([91948f4](https://github.com/julian-wendt/inbox-for-github/commit/91948f4a8425bd7cde2a758a31b03617a5838945))
+* offer people and teams to mention after typing @ ([#194](https://github.com/julian-wendt/inbox-for-github/issues/194)) ([8dd4f4d](https://github.com/julian-wendt/inbox-for-github/commit/8dd4f4d1f0ba8356d3322725d55281b0b79d4488))
+* pick follow-up and plan days from a month calendar ([#168](https://github.com/julian-wendt/inbox-for-github/issues/168)) ([1eaed5e](https://github.com/julian-wendt/inbox-for-github/commit/1eaed5e94c18e0855d7351d5f2a0855cea9a5cf6))
+* show mentions of your teams in the inbox ([#179](https://github.com/julian-wendt/inbox-for-github/issues/179)) ([4bf0f68](https://github.com/julian-wendt/inbox-for-github/commit/4bf0f68b8fb2e69407cd94988fdc254f006486fb))
+
+
+### Bug Fixes
+
+* count a view's unread cue within the picked repositories ([#190](https://github.com/julian-wendt/inbox-for-github/issues/190)) ([ebd464f](https://github.com/julian-wendt/inbox-for-github/commit/ebd464f2edbf9e50f4033f926330da39b08569dd))
+* keep the selection out of the Done bar when an item leaves ([#188](https://github.com/julian-wendt/inbox-for-github/issues/188)) ([8110a35](https://github.com/julian-wendt/inbox-for-github/commit/8110a356b763bc8feb8e6b06306aab11d2e2ffdd))
+* name the duplicate on the issue it was marked a duplicate of ([#191](https://github.com/julian-wendt/inbox-for-github/issues/191)) ([9dd2247](https://github.com/julian-wendt/inbox-for-github/commit/9dd22477fd8491dbf1ea8f370ab539dbf346fa56))
+* show missing token scopes and let gh add them ([#198](https://github.com/julian-wendt/inbox-for-github/issues/198)) ([7339f95](https://github.com/julian-wendt/inbox-for-github/commit/7339f95d02c6be7b9ebf697f924c06c735c95c92))
+* step to the next item when F, P or T empties an inbox row ([#189](https://github.com/julian-wendt/inbox-for-github/issues/189)) ([1652815](https://github.com/julian-wendt/inbox-for-github/commit/1652815e650c059a94afd80b4dd66137297d9aba))
+* take a 200 without a readable body as GitHub's timeout ([#177](https://github.com/julian-wendt/inbox-for-github/issues/177)) ([77803dc](https://github.com/julian-wendt/inbox-for-github/commit/77803dcef9d00b75e39773b4cbfd1e763af00240))
+* underline links in comments and descriptions ([#192](https://github.com/julian-wendt/inbox-for-github/issues/192)) ([9b94d7b](https://github.com/julian-wendt/inbox-for-github/commit/9b94d7b5f401ddce7011215eecf80a6c7a1139b0))
+
 ## [0.8.1](https://github.com/julian-wendt/inbox-for-github/compare/v0.8.0...v0.8.1) (2026-11-16)
 
 
