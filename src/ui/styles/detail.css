@@ -774,6 +774,31 @@
   border-color: transparent;
 }
 
+.reply-editor {
+  position: relative;
+}
+
+.reply-editor .reply-field:not(.reply-backdrop) {
+  position: relative;
+  background: transparent;
+}
+
+/* The same box as the field behind it, so each mention sits under its own letters. */
+.reply-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.reply-backdrop mark {
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--blue) var(--tint), transparent);
+  color: transparent;
+}
+
 .reply-actions {
   display: flex;
   gap: 12px;
