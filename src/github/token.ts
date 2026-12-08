@@ -43,8 +43,8 @@ export async function authorize(scopes: readonly Scope[], login = false): Promis
     const { grantScopes } = await import("../demo");
     return { code: "DEMO-2026", done: new Promise((resolve) => setTimeout(() => resolve(grantScopes([...scopes])), 3000)) };
   }
-  const code = await invoke<string>("gh_auth_start", { scopes, login });
-  return { code, done: invoke<void>("gh_auth_wait") };
+  const { code, id } = await invoke<{ code: string; id: number }>("gh_auth_start", { scopes, login });
+  return { code, done: invoke<void>("gh_auth_wait", { id }) };
 }
 
 /** Where GitHub takes the one-time code of `authorize`. */

@@ -46,12 +46,23 @@ const GH_AUTH_REPLACED: &str = "replaced";
 /// How long `gh` may take to print its one-time code before the start gives up.
 const GH_CODE_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
-/// Stops a waiting `gh auth` flow, so its approval can no longer store a token.
+/// Stops the waiting `gh auth` flow, so its approval can no longer store a token.
 fn stop_gh_auth() {
-    if let Some(mut old) = GH_AUTH.lock().ok().and_then(|mut slot| slot.take()) {
+    end_gh_auth(GH_AUTH.lock().ok().and_then(|mut slot| slot.take()));
+}
+
+fn end_gh_auth(flow: Option<GhAuth>) {
+    if let Some(mut old) = flow {
         let _ = old.child.kill();
         let _ = old.child.wait();
     }
+}
+
+/// A started `gh auth` flow: its one-time code, and the id `gh_auth_wait` waits on.
+#[derive(serde::Serialize)]
+struct GhAuthStarted {
+    code: String,
+    id: u32,
 }
 
 /// The one-time code in a line of `gh`'s device flow: `! One-time code (ACCE-4DB5) copied to
@@ -79,11 +90,11 @@ fn gh_status() -> &'static str {
 /// `gh auth login --web` that asks for them, and returns the one-time code the viewer enters at
 /// <https://github.com/login/device>; `gh` also copies it to the clipboard. Without a terminal
 /// `gh` neither prompts nor opens the browser, it only prints and waits (verified for the refresh
-/// with gh 2.106.1 on 2026-12-07). A flow still running is stopped first.
+/// with gh 2.106.1 on 2026-12-07). A flow still running is stopped, also one started meanwhile.
 ///
-/// @example `invoke("gh_auth_start", { scopes: ["read:org"], login: false })` → `"ACCE-4DB5"`
+/// @example `invoke("gh_auth_start", { scopes: ["read:org"], login: false })` → `{ code: "ACCE-4DB5", id: 4711 }`
 #[tauri::command]
-async fn gh_auth_start(scopes: Vec<String>, login: bool) -> Result<String, String> {
+async fn gh_auth_start(scopes: Vec<String>, login: bool) -> Result<GhAuthStarted, String> {
     if scopes.is_empty() || scopes.iter().any(|s| !GH_SCOPES.contains(&s.as_str())) {
         return Err("unknown scope".into());
     }
@@ -109,9 +120,10 @@ async fn gh_auth_start(scopes: Vec<String>, login: bool) -> Result<String, Strin
             seen.join("\n")
         });
         let pid = child.id();
-        *GH_AUTH.lock().map_err(|e| e.to_string())? = Some(GhAuth { child, rest });
+        let displaced = GH_AUTH.lock().map_err(|e| e.to_string())?.replace(GhAuth { child, rest });
+        end_gh_auth(displaced);
         if let Ok(code) = code.recv_timeout(GH_CODE_WAIT) {
-            return Ok(code);
+            return Ok(GhAuthStarted { code, id: pid });
         }
         let Some(mut ended) = GH_AUTH.lock().map_err(|e| e.to_string())?.take_if(|r| r.child.id() == pid) else {
             return Err(GH_AUTH_REPLACED.into());
@@ -125,17 +137,16 @@ async fn gh_auth_start(scopes: Vec<String>, login: bool) -> Result<String, Strin
     .map_err(|e| e.to_string())?
 }
 
-/// Waits until the flow `gh_auth_start` began has ended: Ok once the viewer approved and
+/// Waits until the flow `gh_auth_start` began under `id` has ended: Ok once the viewer approved and
 /// `gh` stored the new token, Err with `gh`'s last words when it failed or expired, and Err
 /// `GH_AUTH_REPLACED` when a newer start stopped it.
 #[tauri::command]
-async fn gh_auth_wait() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(|| {
-        let pid = GH_AUTH.lock().map_err(|e| e.to_string())?.as_ref().map(|r| r.child.id()).ok_or(GH_AUTH_REPLACED)?;
+async fn gh_auth_wait(id: u32) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
         loop {
             {
                 let mut slot = GH_AUTH.lock().map_err(|e| e.to_string())?;
-                let running = slot.as_mut().filter(|r| r.child.id() == pid).ok_or(GH_AUTH_REPLACED)?;
+                let running = slot.as_mut().filter(|r| r.child.id() == id).ok_or(GH_AUTH_REPLACED)?;
                 if let Some(status) = running.child.try_wait().map_err(|e| e.to_string())? {
                     let output = slot.take().map(|r| r.rest.join().unwrap_or_default()).unwrap_or_default();
                     return if status.success() { Ok(()) } else { Err(output.lines().last().unwrap_or("gh failed").to_string()) };
