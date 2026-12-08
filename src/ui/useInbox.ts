@@ -341,9 +341,10 @@ export function useInbox(): Inbox {
   }, []);
 
   const checkScopes = useCallback(
-    (token: string) =>
+    (token: string, current: () => boolean = () => true) =>
       tokenScopes(token).then(
         (scopes) => {
+          if (!current()) return;
           const absent = missingScopes(scopes);
           lacking.current = scopes === null ? null : absent;
           log.debug("token scopes", { known: scopes !== null, missing: absent.join(",") || "none" });
@@ -363,7 +364,7 @@ export function useInbox(): Inbox {
       try {
         if (state === "ready") {
           token = await ghToken();
-          await checkScopes(token);
+          await checkScopes(token, () => check === checks.current);
         }
       } catch (e) {
         log.debug("token check failed", { error: String(e) });

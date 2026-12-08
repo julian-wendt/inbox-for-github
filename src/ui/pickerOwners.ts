@@ -4,14 +4,14 @@ import type { Org } from "../model";
 import { t } from "./i18n";
 
 /**
- * What the picker offers: the viewer's own repositories first, then their organizations. Without
- * the organizations (still loading) only those, unless the token cannot list them (`hidden`),
- * so the own repositories show at least.
+ * What the picker offers: the viewer's own repositories first, then their organizations. Empty
+ * while the viewer is unknown; the viewer and their organizations arrive together, so a known
+ * viewer with none is a member of none and still gets their own repositories.
  *
  * @example
- *   pickerOwners("juniper", [{ login: "lumen-labs", … }], false); // [juniper, lumen-labs]
+ *   pickerOwners("juniper", [{ login: "lumen-labs", … }]); // [juniper, lumen-labs]
  */
-export function pickerOwners(me: string | null, memberOrgs: Org[], hidden: boolean): Org[] {
-  if (!me || (memberOrgs.length === 0 && !hidden)) return memberOrgs;
+export function pickerOwners(me: string | null, memberOrgs: Org[]): Org[] {
+  if (!me) return memberOrgs;
   return [{ login: me, name: t("orgs.personal"), avatarUrl: isDemo() ? avatarUrl(me) : `https://github.com/${me}.png` }, ...memberOrgs];
 }

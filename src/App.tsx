@@ -1584,7 +1584,7 @@ export default function App() {
       )}
       {welcome && (
         <Welcome
-          owners={pickerOwners(inbox.me, inbox.memberOrgs, inbox.missingScopes.includes("read:org"))}
+          owners={pickerOwners(inbox.me, inbox.memberOrgs)}
           gh={inbox.ghState}
           missing={inbox.missingScopes}
           settings={inbox.settings}

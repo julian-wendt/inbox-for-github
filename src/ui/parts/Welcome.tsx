@@ -72,13 +72,13 @@ export function Welcome(props: {
     else setEntered(false);
   };
 
-  const terminal = (kind === "signin" || kind === "scopes") && !flow.busy;
+  const recheck = ((kind === "signin" || kind === "scopes") && !flow.busy) || (kind === "orgs" && owners.length === 0);
   useEffect(() => {
-    if (!terminal) return;
+    if (!recheck) return;
     const onFocus = () => void onTokenChanged();
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-  }, [terminal, onTokenChanged]);
+  }, [recheck, onTokenChanged]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

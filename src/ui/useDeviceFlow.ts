@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isDemo } from "../demo/flag";
 import type { Scope } from "../github/client";
 import { authorize, DEVICE_URL } from "../github/token";
@@ -9,7 +9,8 @@ import { authorize, DEVICE_URL } from "../github/token";
  * opens GitHub's device page and calls `onDone` once `gh` holds the new token.
  *
  * @param onDone  Called after the approval, to read the token again; the button stays busy until
- *                a promise it returns settles, so it cannot start a second flow meanwhile.
+ *                a promise it returns settles, so it cannot start a second flow meanwhile. The
+ *                latest one runs, so settings changed during the approval count.
  * @returns `code` while waiting for the approval, `busy` from the click until it ended,
  *          `failed` with `gh`'s message, and `start` for the button.
  *
@@ -21,6 +22,10 @@ export function useDeviceFlow(onDone: () => unknown) {
   const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const latest = useRef(onDone);
+  useEffect(() => {
+    latest.current = onDone;
+  });
   const start = async (scopes: readonly Scope[], login = false) => {
     setFailed(null);
     setBusy(true);
@@ -29,7 +34,7 @@ export function useDeviceFlow(onDone: () => unknown) {
       setCode(started.code);
       if (!isDemo()) void openUrl(DEVICE_URL);
       await started.done;
-      await onDone();
+      await latest.current();
     } catch (e) {
       // Another button started a newer flow, which replaced this one.
       if (String(e) !== "replaced") setFailed(String(e));

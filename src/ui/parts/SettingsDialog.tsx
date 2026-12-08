@@ -115,7 +115,7 @@ export function SettingsDialog({ settings, onSave, onClose, memberOrgs, missingS
   const [draft, setDraft] = useState<Settings>(settings);
   const { orgs, theme, reopenOn, hiddenBoards, repoFilters, directOnly } = draft;
   const orgsHidden = missingScopes.includes("read:org");
-  const owners = pickerOwners(me, memberOrgs, orgsHidden);
+  const owners = pickerOwners(me, memberOrgs);
   const [chosenOrg, setRepoOrg] = useState<string | null>(null);
   const repoOrg = chosenOrg && orgs.includes(chosenOrg) ? chosenOrg : (orgs[0] ?? "");
 
