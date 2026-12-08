@@ -506,6 +506,7 @@ export const en = {
   "reply.send": "Comment",
   "reply.sending": "Sending…",
   "reply.failed": "Not sent: {error}",
+  "reply.mentionList": "People and teams to mention",
   "reply.title": "Add a comment",
   "format.heading": "Heading",
   "format.bold": "Bold (⌘B)",

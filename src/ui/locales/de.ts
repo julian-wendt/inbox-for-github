@@ -508,6 +508,7 @@ export const de: Messages = {
   "reply.send": "Kommentieren",
   "reply.sending": "Sende…",
   "reply.failed": "Nicht gesendet: {error}",
+  "reply.mentionList": "Personen und Teams zum Erwähnen",
   "reply.title": "Kommentar hinzufügen",
   "format.heading": "Überschrift",
   "format.bold": "Fett (⌘B)",
