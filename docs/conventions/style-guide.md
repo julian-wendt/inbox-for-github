@@ -122,7 +122,7 @@ selectors their values in order.
 | Card in Settings `.toggle-row` | `--row-h` min | `10px 12px` | 12 | `m`, hint `s` | `--text`, hint `--text-faint` | `--border` | `m` |
 | Card group `.toggle-card`, `.delivery-card` | — | — | — | | | `--border`, `--border` lines between its rows | `m` |
 | Status map `.status-map` | — | `10px 12px` | 2 | `m`, title 500 | `--text` | `--border` | `m` |
-| Attribute row `.attribute-row` | — | `8px 12px 8px 6px` | 12 | `m` | `--text` | `--panel`, `--border` | `m` |
+| Attribute row `.attribute-row` (numbered, in one bordered list inside its card, `12px` from the card's edges) | — | `6px 12px` | 8 | `m` | `--text`; number `s` `--text-muted` | none, `--border` lines between rows; drop target `--hover` | list `m` |
 | Sidebar notice `.scope-notice` | — | `10px 12px` | 6 | `s`, title 600 | `--text-muted` | `--surface`, `--border-strong` | `m` |
 | Post, description `.post`, `.description` | — | — | — | `m`, name 600 | `--text` | `--panel` / `--surface`, `--border-strong` | `m` |
 | Their head `.post-head`, `.description-head` | 40 min / 40 | `6px 16px` / `0 16px` | 8 | | | | |
@@ -155,9 +155,10 @@ selectors their values in order.
 | Filled button `.chip-btn`, with a label `.chip-btn.header-select` | 26 | 0 / `0 8px` | — / 4 | — / `s` | `--text-muted`, hover `--text` | `--control-fill`, hover and open `--control-hover` | `m` |
 | Segmented `.segmented`, its segment `.segmented button` | — / 26 | 2 / `0 12px` | — | — / `m`/500 (on 600) | — / `--text-muted` (on `--text`) | track `--control-fill`, on `--panel` + `--shadow-raised` | `m` / `m − 2px` |
 | Compact segment `.segmented.compact button` | 22 | `0 10px` | — | `s` | as above | | |
-| Field (input, select, segment field) `.repo-search`, `.org-add input` | 30 | `0 10px` | — | `m` | `--text` | `--bg`, `--border`; focus `--text-faint` | `m` |
+| Field (input, select, segment field) `.repo-search`, `.org-add input` | 30 | `0 10px` | — | `m` | `--text` | `--bg`, `--border`; focus `--text-faint`; in Settings, with the time fields and pickers, no fill (only switches keep one) | `m` |
 | Text area `.reply-field`, `.private-note textarea` | — | `8px 10px` | — | `m`, comment mono | `--text` | `--bg` (comment: `--panel` in its box) | `m` |
 | Settings dropdown `.select-btn` (a few fixed choices at the right of a settings row; opens the `ContextMenu` with the choice checked) | 30 | `0 10px` | 8 | `m`/500 | `--text`, chevron `--text-muted` | none, `--border`; hover and open `--border-strong` | `m` |
+| Theme tile `.theme-tile` (Auto, Light, Dark under Appearance; three in a row) | picture `--theme-art-h` | `8px 8px 10px` | 8 | name `m`/500 | `--text` | `--panel`, `--border`; hover `--border-strong`; chosen `--accent` 2 wide (border and outer ring); the picture a small window in its own `--look-*` colors (list 30 % at the left, three rows, two lines of text, a card, a field with an `--accent` dot), Auto the light half and the dark half | `l`, picture `m` |
 | Organization dropdown `.org-select-button` | 40 | `0 12px` | 8 | `m` | `--text` | as field | `m` |
 | Search bar `.search-dock .search-bar` | 36 | `0 8px 0 12px` | 10 | `m` | `--text-muted` (icon), input `--text`, placeholder `--text-muted` | `--control-fill`, no line | `m` |
 | Switch `.switch` | 18 × 32 | knob 14 at 2 | — | — | — | off `--border-strong`, on `--green-fill`, knob white + `--shadow-knob` | full |

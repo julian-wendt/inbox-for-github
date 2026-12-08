@@ -35,6 +35,7 @@
   --palette-w: 760px;
   --palette-list-h: min(540px, 66vh);
   --settings-nav-w: 240px;
+  --theme-art-h: 112px;
   --settings-label-w: 96px;
   --settings-list-h: 260px;
   --item-popup-w: 940px;
@@ -123,6 +124,7 @@
   --green-fill: var(--green);
   /* Raised card areas such as post headers, as on GitHub. */
   --surface: #eff0f3;
+  /* The theme tiles draw each look as it is, whichever one is on. */
 
   color-scheme: light;
 }
@@ -210,4 +212,19 @@
 
 :root[data-env="dev"][data-theme="dark"] {
   --sidebar: color-mix(in srgb, var(--orange) var(--tint-faint), rgb(25 26 29 / 0.8));
+}
+
+/* The theme tiles show each look as it is, whatever the window shows. */
+.theme-preview.light {
+  --look-ground: #ffffff;
+  --look-list: #f4f4f5;
+  --look-card: #ffffff;
+  --look-line: #e4e4e7;
+}
+
+.theme-preview.dark {
+  --look-ground: #1b1b1e;
+  --look-list: #141416;
+  --look-card: #2a2a2d;
+  --look-line: #3a3a3e;
 }
