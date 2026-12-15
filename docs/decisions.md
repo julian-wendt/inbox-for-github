@@ -396,6 +396,12 @@ returns only through an ask newer than its handled-until. The reasons:
 - **No notifications while the app is in front, by default.** Unlike the other new switches,
   `notifyInFront` starts off and so changes what existing users get: the list already shows what
   arrives while one works in it. Each reason has its own switch, all on.
+- **"Open at login" is a login item, not a background service** (2026-12-15). On macOS the app
+  registers itself through `SMAppService.mainApp`, so it shows under "Open at Login" and follows
+  the app bundle. A Launch Agent, which `tauri-plugin-autostart` writes, shows under "Allow in the
+  Background" and points at a fixed binary path. A background service that restarts the app after
+  a crash or keeps it running after ⌘Q was weighed and left out. The switch is off by default and
+  reads the system's state instead of a stored setting.
 
 ## GitHub writes
 

@@ -184,7 +184,7 @@ Background" instead (seen 2026-12-15). Try the switch in a built app: `tauri dev
 binary, not a bundle.
 
 An older entry of the app that was switched off under "Allow in the Background", such as the
-Launch Agent of an earlier build, blocks it: `register` succeeds, but the status stays
+Launch Agent `tauri-plugin-autostart` writes, blocks it: `register` succeeds, but the status stays
 `requiresApproval`. Removing that entry from the list in the System Settings lets the switch work
 (seen 2026-12-15); the switch then shows a note with a button to the Login Items.
 
