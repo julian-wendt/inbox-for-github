@@ -16,6 +16,9 @@ Test-PR, z. B. im Repo `inbox-for-github`.
       `io.github.julian-wendt.github-task-tracker` ist unverändert. „Logdatei zeigen“ öffnet
       `~/Library/Logs/inbox-for-github/` mit den alten Einträgen. macOS fragt einmal neu nach
       Mitteilungen; eingeklappte Leisten und Sortierungen stehen wieder auf Standard.
+- [ ] Mit der installierten App: Einstellungen → Allgemein → „Beim Anmelden öffnen“ an. In
+      `~/Library/LaunchAgents/` liegt eine Datei für die App; nach Ab- und Anmelden öffnet sie
+      sich von selbst. Schalter aus: die Datei ist weg.
 
 ## Sidebar
 

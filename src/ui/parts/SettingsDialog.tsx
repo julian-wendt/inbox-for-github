@@ -1,5 +1,6 @@
 import { Bell, BellOff, Building2, CalendarDays, CircleUserRound, FolderGit2, FolderOpen, ListChecks, Palette, RotateCcw, Settings2, SquareKanban, X, type LucideIcon } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Budget, Scope } from "../../github/client";
@@ -242,6 +243,9 @@ export function SettingsDialog({ settings, onSave, onClose, memberOrgs, missingS
               <Field label={t("settings.language")} hint={t("settings.languageHint")}>
                 <Choice options={LANGUAGES.map((l) => l.id)} value={draft.language} label={(id) => LANGUAGES.find((l) => l.id === id)!.title} onChange={(language) => change({ language })} />
               </Field>
+              <div className="toggle-card">
+                <LaunchAtLogin />
+              </div>
               <Field label={t("settings.workdays")} hint={t("settings.workdaysHint")}>
                 <div className="segmented multi">
                   {WEEK.map((day) => (
@@ -559,6 +563,16 @@ export function Toggle({ title, hint, checked, onChange, compact = false, isNew 
       <input type="checkbox" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
+}
+
+/** The switch that opens the app at login; its state is what the system has registered, not a stored setting. */
+function LaunchAtLogin() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    isEnabled().then(setOn, () => {});
+  }, []);
+  const toggle = (next: boolean) => void (next ? enable() : disable()).then(() => setOn(next), () => {});
+  return <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={on} onChange={toggle} />;
 }
 
 /** The quiet mark of a setting that came with a recent release (see `NEW_SETTINGS`). */
