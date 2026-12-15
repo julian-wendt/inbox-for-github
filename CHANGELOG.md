@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/julian-wendt/inbox-for-github/compare/v0.9.0...v0.10.0) (2026-12-15)
+
+
+### Features
+
+* add a switch to open the app at login ([#208](https://github.com/julian-wendt/inbox-for-github/issues/208)) ([c8c4ef0](https://github.com/julian-wendt/inbox-for-github/commit/c8c4ef04abc034819235aa85656abb7560381921))
+
 ## [0.9.0](https://github.com/julian-wendt/inbox-for-github/compare/v0.8.1...v0.9.0) (2026-12-08)
 
 
