@@ -175,6 +175,19 @@ Read in the sources of `tauri-plugin-notification` 2.7.0 (`src/desktop.rs`), `no
   checks its schedule every 30 s (`TICK_MS` in `useAttention`); a summary due while the app is
   quit goes out at the next start.
 
+## Open at login
+
+On macOS the "Open at login" switch registers the app bundle itself as a login item through
+`SMAppService.mainApp` (macOS 13+), so it shows under "Open at Login" in the System Settings and
+macOS asks nothing. A Launch Agent from `tauri-plugin-autostart` would show under "Allow in the
+Background" instead (seen 2026-12-15). Try the switch in a built app: `tauri dev` runs a bare
+binary, not a bundle.
+
+An older entry of the app that was switched off under "Allow in the Background", such as the
+Launch Agent `tauri-plugin-autostart` writes, blocks it: `register` succeeds, but the status stays
+`requiresApproval`. Removing that entry from the list in the System Settings lets the switch work
+(seen 2026-12-15); the switch then shows a note with a button to the Login Items.
+
 ## Measuring a query
 
 ```sh

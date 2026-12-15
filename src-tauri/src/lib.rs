@@ -1,4 +1,5 @@
 mod calendar;
+mod login;
 
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
@@ -362,7 +363,10 @@ fn show_main_window(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.plugin(tauri_plugin_autostart::Builder::new().build());
+    builder
         // Plugins set up in registration order, so the data is in place before the others read it.
         .plugin(tauri::plugin::Builder::<tauri::Wry>::new("data-migration").setup(|app, _| migrate_data_dir(app)).build())
         .plugin(tauri_plugin_notification::init())
@@ -380,6 +384,9 @@ pub fn run() {
             calendar::calendar_remove,
             calendar::calendar_settings,
             calendar::calendar_status,
+            login::login_item_status,
+            login::login_item_settings,
+            login::login_item_set,
             gh_token, gh_status, gh_auth_start, gh_auth_wait, log_write, log_reveal, orca, orca_activate, repo_checkouts, system_locale
         ])
         .setup(|app| {

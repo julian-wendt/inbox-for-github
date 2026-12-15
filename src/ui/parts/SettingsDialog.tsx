@@ -1,9 +1,10 @@
 import { Bell, BellOff, Building2, CalendarDays, CircleUserRound, FolderGit2, FolderOpen, ListChecks, Palette, RotateCcw, Settings2, SquareKanban, X, type LucideIcon } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { invoke } from "@tauri-apps/api/core";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Budget, Scope } from "../../github/client";
-import { revealLog, type LogLevel } from "../../log";
+import { log, revealLog, type LogLevel } from "../../log";
 import type { Org, Reopen } from "../../model";
 import type { MovesUp } from "../assignments";
 import type { RepoFilter } from "../../repoFilter";
@@ -242,6 +243,9 @@ export function SettingsDialog({ settings, onSave, onClose, memberOrgs, missingS
               <Field label={t("settings.language")} hint={t("settings.languageHint")}>
                 <Choice options={LANGUAGES.map((l) => l.id)} value={draft.language} label={(id) => LANGUAGES.find((l) => l.id === id)!.title} onChange={(language) => change({ language })} />
               </Field>
+              <div className="toggle-card">
+                <LaunchAtLogin />
+              </div>
               <Field label={t("settings.workdays")} hint={t("settings.workdaysHint")}>
                 <div className="segmented multi">
                   {WEEK.map((day) => (
@@ -558,6 +562,35 @@ export function Toggle({ title, hint, checked, onChange, compact = false, isNew 
       </span>
       <input type="checkbox" className="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
+  );
+}
+
+/**
+ * The switch that opens the app at login; its state is what the system has registered, not a
+ * stored setting. While an older, switched-off entry of the app blocks it, it stays off and points
+ * to the Login Items in the System Settings, and reads the state again when the window comes back.
+ */
+function LaunchAtLogin() {
+  const [status, setStatus] = useState<"on" | "off" | "approval">("off");
+  const read = () => void invoke<"on" | "off" | "approval">("login_item_status").then(setStatus, (error) => log.debug("login item", { error: String(error) }));
+  useEffect(() => {
+    read();
+    window.addEventListener("focus", read);
+    return () => window.removeEventListener("focus", read);
+  }, []);
+  const toggle = (on: boolean) => void invoke("login_item_set", { on }).catch((error) => log.debug("login item", { on, error: String(error) })).then(read);
+  return (
+    <>
+      <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={status === "on"} onChange={toggle} />
+      {status === "approval" && (
+        <p className="toggle-card-note">
+          {t("settings.launchAtLoginApproval")}{" "}
+          <button className="btn" onClick={() => void invoke("login_item_settings")}>
+            {t("settings.launchAtLoginOpen")}
+          </button>
+        </p>
+      )}
+    </>
   );
 }
 
