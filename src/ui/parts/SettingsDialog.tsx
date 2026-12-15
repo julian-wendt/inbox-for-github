@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Budget, Scope } from "../../github/client";
-import { revealLog, type LogLevel } from "../../log";
+import { log, revealLog, type LogLevel } from "../../log";
 import type { Org, Reopen } from "../../model";
 import type { MovesUp } from "../assignments";
 import type { RepoFilter } from "../../repoFilter";
@@ -568,10 +568,9 @@ export function Toggle({ title, hint, checked, onChange, compact = false, isNew 
 /** The switch that opens the app at login; its state is what the system has registered, not a stored setting. */
 function LaunchAtLogin() {
   const [on, setOn] = useState(false);
-  useEffect(() => {
-    invoke<boolean>("login_item_enabled").then(setOn, () => {});
-  }, []);
-  const toggle = (on: boolean) => void invoke("login_item_set", { on }).then(() => setOn(on), () => {});
+  const read = () => invoke<boolean>("login_item_enabled").then(setOn, (error) => log.debug("login item", { error: String(error) }));
+  useEffect(() => void read(), []);
+  const toggle = (on: boolean) => void invoke("login_item_set", { on }).catch((error) => log.debug("login item", { on, error: String(error) })).then(read);
   return <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={on} onChange={toggle} />;
 }
 
