@@ -869,6 +869,8 @@ export const de: Messages = {
   "settings.intro.boards": "Status und Sprint aus GitHub-Projects-Boards, und wie Board-Status den Balken in „Mir zugewiesen“ zugeordnet werden.",
   "settings.languageHint": "Die Sprache der App; Texte von GitHub bleiben, wie sie geschrieben sind.",
   "settings.launchAtLoginHint": "Öffnet die App von selbst, wenn du dich am Computer anmeldest.",
+  "settings.launchAtLoginApproval": "macOS hält noch einen älteren, ausgeschalteten Eintrag der App fest. Entferne Inbox for GitHub in den Systemeinstellungen unter Anmeldeobjekte → Im Hintergrund erlauben und schalte dann hier wieder ein.",
+  "settings.launchAtLoginOpen": "Anmeldeobjekte öffnen",
   "settings.themeHint": "System folgt dem hellen oder dunklen Erscheinungsbild von macOS.",
   "settings.notifyOnHint": "Ein ausgeschalteter Grund stellt nur seine Mitteilung ab; das Item landet trotzdem in deiner Inbox.",
   "settings.group.lists": "Listen",

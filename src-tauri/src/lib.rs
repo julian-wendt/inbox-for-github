@@ -384,7 +384,8 @@ pub fn run() {
             calendar::calendar_remove,
             calendar::calendar_settings,
             calendar::calendar_status,
-            login::login_item_enabled,
+            login::login_item_status,
+            login::login_item_settings,
             login::login_item_set,
             gh_token, gh_status, gh_auth_start, gh_auth_wait, log_write, log_reveal, orca, orca_activate, repo_checkouts, system_locale
         ])

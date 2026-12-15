@@ -565,13 +565,33 @@ export function Toggle({ title, hint, checked, onChange, compact = false, isNew 
   );
 }
 
-/** The switch that opens the app at login; its state is what the system has registered, not a stored setting. */
+/**
+ * The switch that opens the app at login; its state is what the system has registered, not a
+ * stored setting. While an older, switched-off entry of the app blocks it, it stays off and points
+ * to the Login Items in the System Settings, and reads the state again when the window comes back.
+ */
 function LaunchAtLogin() {
-  const [on, setOn] = useState(false);
-  const read = () => invoke<boolean>("login_item_enabled").then(setOn, (error) => log.debug("login item", { error: String(error) }));
-  useEffect(() => void read(), []);
+  const [status, setStatus] = useState<"on" | "off" | "approval">("off");
+  const read = () => void invoke<"on" | "off" | "approval">("login_item_status").then(setStatus, (error) => log.debug("login item", { error: String(error) }));
+  useEffect(() => {
+    read();
+    window.addEventListener("focus", read);
+    return () => window.removeEventListener("focus", read);
+  }, []);
   const toggle = (on: boolean) => void invoke("login_item_set", { on }).catch((error) => log.debug("login item", { on, error: String(error) })).then(read);
-  return <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={on} onChange={toggle} />;
+  return (
+    <>
+      <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={status === "on"} onChange={toggle} />
+      {status === "approval" && (
+        <p className="toggle-card-note">
+          {t("settings.launchAtLoginApproval")}{" "}
+          <button className="btn" onClick={() => void invoke("login_item_settings")}>
+            {t("settings.launchAtLoginOpen")}
+          </button>
+        </p>
+      )}
+    </>
+  );
 }
 
 /** The quiet mark of a setting that came with a recent release (see `NEW_SETTINGS`). */

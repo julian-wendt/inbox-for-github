@@ -2,23 +2,36 @@
 //! `SMAppService` (macOS 13+), so it is listed under "Open at Login" in the System Settings;
 //! elsewhere `tauri-plugin-autostart` registers it. See `docs/reference/local-development.md`.
 
-/// Whether the app opens at login. A login item the viewer switched off in the System Settings
-/// reads as off.
+/// Whether the app opens at login: `"on"`, `"off"`, or `"approval"` when macOS keeps it
+/// registered but switched off, as after an older entry of the app was switched off.
 #[tauri::command]
-pub fn login_item_enabled(app: tauri::AppHandle) -> Result<bool, String> {
+pub fn login_item_status(app: tauri::AppHandle) -> Result<&'static str, String> {
     #[cfg(target_os = "macos")]
     {
         let _ = app;
         use objc2_service_management::{SMAppService, SMAppServiceStatus};
         if !supported() {
-            return Ok(false);
+            return Ok("off");
         }
-        Ok(unsafe { SMAppService::mainAppService().status() } == SMAppServiceStatus::Enabled)
+        Ok(match unsafe { SMAppService::mainAppService().status() } {
+            SMAppServiceStatus::Enabled => "on",
+            SMAppServiceStatus::RequiresApproval => "approval",
+            _ => "off",
+        })
     }
     #[cfg(not(target_os = "macos"))]
     {
         use tauri_plugin_autostart::ManagerExt;
-        app.autolaunch().is_enabled().map_err(|e| e.to_string())
+        app.autolaunch().is_enabled().map(|on| if on { "on" } else { "off" }).map_err(|e| e.to_string())
+    }
+}
+
+/// Opens the Login Items pane of the System Settings, where the viewer allows a login item.
+#[tauri::command]
+pub fn login_item_settings() {
+    #[cfg(target_os = "macos")]
+    if supported() {
+        unsafe { objc2_service_management::SMAppService::openSystemSettingsLoginItems() };
     }
 }
 

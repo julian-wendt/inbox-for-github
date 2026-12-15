@@ -867,6 +867,8 @@ export const en = {
   "settings.intro.boards": "Status and sprint from GitHub Projects boards, and how board statuses map to the bars of Assigned to me.",
   "settings.languageHint": "The language of the app; GitHub's texts stay as written.",
   "settings.launchAtLoginHint": "Opens the app by itself when you log in to your computer.",
+  "settings.launchAtLoginApproval": "macOS still holds an older, switched-off entry of the app. Remove Inbox for GitHub in the System Settings under Login Items → Allow in the Background, then switch it on here again.",
+  "settings.launchAtLoginOpen": "Open Login Items",
   "settings.themeHint": "System follows the light or dark appearance of macOS.",
   "settings.notifyOnHint": "A reason switched off only stops its notification; the item still lands in your inbox.",
   "settings.group.lists": "Lists",
