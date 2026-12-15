@@ -177,10 +177,11 @@ Read in the sources of `tauri-plugin-notification` 2.7.0 (`src/desktop.rs`), `no
 
 ## Open at login
 
-The "Open at login" switch writes `~/Library/LaunchAgents/Inbox for GitHub.plist` with the path
-of the running binary (seen 2026-12-15). Switched on in `tauri dev`, it points at
-`src-tauri/target/debug/inbox-for-github`, and the next login starts the dev build. Switch it off
-and on again in the installed app to point it back at `/Applications`.
+On macOS the "Open at login" switch registers the app bundle itself as a login item through
+`SMAppService.mainApp` (macOS 13+), so it shows under "Open at Login" in the System Settings and
+macOS asks nothing. A Launch Agent from `tauri-plugin-autostart` would show under "Allow in the
+Background" instead (seen 2026-12-15). Try the switch in a built app: `tauri dev` runs a bare
+binary, not a bundle.
 
 ## Measuring a query
 

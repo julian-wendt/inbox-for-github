@@ -1,6 +1,6 @@
 import { Bell, BellOff, Building2, CalendarDays, CircleUserRound, FolderGit2, FolderOpen, ListChecks, Palette, RotateCcw, Settings2, SquareKanban, X, type LucideIcon } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
+import { invoke } from "@tauri-apps/api/core";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Budget, Scope } from "../../github/client";
@@ -569,9 +569,9 @@ export function Toggle({ title, hint, checked, onChange, compact = false, isNew 
 function LaunchAtLogin() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    isEnabled().then(setOn, () => {});
+    invoke<boolean>("login_item_enabled").then(setOn, () => {});
   }, []);
-  const toggle = (next: boolean) => void (next ? enable() : disable()).then(() => setOn(next), () => {});
+  const toggle = (on: boolean) => void invoke("login_item_set", { on }).then(() => setOn(on), () => {});
   return <Toggle title={t("settings.launchAtLogin")} hint={t("settings.launchAtLoginHint")} checked={on} onChange={toggle} />;
 }
 

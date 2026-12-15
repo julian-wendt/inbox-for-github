@@ -1932,6 +1932,7 @@ dependencies = [
  "objc2-core-graphics",
  "objc2-event-kit",
  "objc2-foundation",
+ "objc2-service-management",
  "serde",
  "serde_json",
  "tauri",
