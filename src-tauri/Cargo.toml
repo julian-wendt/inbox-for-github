@@ -21,8 +21,8 @@ tauri-build = { version = "=2.7.5", features = [] }
 [dependencies]
 tauri = { version = "=2.12.5", features = ["macos-private-api"] }
 tauri-plugin-opener = "=2.7.3"
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
 tauri-plugin-sql = { version = "=2.6.0", features = ["sqlite"] }
 tauri-plugin-notification = "=2.8.1"
 tauri-plugin-window-state = "=2.5.0"
